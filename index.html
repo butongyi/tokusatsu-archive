@@ -84,8 +84,8 @@ window._hmt = window._hmt || [];
   --proto-bg:linear-gradient(120deg,rgba(176,140,255,.12),rgba(10,13,19,.9) 55%);
   --proto-line:rgba(176,140,255,.32);
   --proto-ink:#0A0714;
-  --pitem-bg:rgba(255,255,255,.025);
-  --pitem-hover:rgba(176,140,255,.09);
+  --pitem-g1:rgba(176,140,255,.11);
+  --pitem-hover:rgba(176,140,255,.20);
   --submit-bg:rgba(176,140,255,.04);
   --submit-line:rgba(176,140,255,.28);
   --submit-ink:#DCCBFF;
@@ -156,8 +156,8 @@ html[data-theme="light"]{
   --proto-bg:linear-gradient(120deg,rgba(108,77,224,.10),rgba(255,255,255,.92) 60%);
   --proto-line:rgba(108,77,224,.28);
   --proto-ink:#FFFFFF;
-  --pitem-bg:#FFFFFF;
-  --pitem-hover:rgba(108,77,224,.07);
+  --pitem-g1:rgba(108,77,224,.055);
+  --pitem-hover:rgba(108,77,224,.11);
   --submit-bg:rgba(108,77,224,.05);
   --submit-line:rgba(108,77,224,.22);
   --submit-ink:#4B34A8;
@@ -478,18 +478,23 @@ html[data-theme="light"] .proto-badge{color:#FFFFFF}
 .lane-head h3{margin:0;font-size:15px;font-weight:700;letter-spacing:.02em}
 .lane-head span{font-family:ui-monospace,monospace;font-size:10px;letter-spacing:.1em;color:var(--dim2)}
 .lane-head .dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto}
-.pgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));align-items:start}
+.pgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));align-items:stretch}
 .pitem{
   display:flex;flex-direction:column;gap:8px;padding:14px 15px;
-  background:var(--pitem-bg);border:1px solid var(--line2);
+  background:linear-gradient(160deg,var(--pg,var(--pitem-g1)),transparent 62%);
+  border:1px solid var(--pl,var(--line2));
   text-decoration:none;color:inherit;transition:.22s;position:relative;overflow:hidden;
 }
-.pitem:hover{border-color:var(--proto-line);background:var(--pitem-hover);transform:translateY(-2px)}
+.pitem:hover{
+  border-color:var(--plh,var(--proto-line));transform:translateY(-2px);
+  background:linear-gradient(160deg,var(--pgh,var(--pitem-hover)),transparent 62%);
+}
 .pitem h4{margin:0;font-size:14px;font-weight:700;line-height:1.35;padding-right:14px;word-break:break-word}
 .pitem .pmeta{
   margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;
   font-family:ui-monospace,monospace;font-size:9.5px;letter-spacing:.1em;color:var(--dim2);
 }
+.pitem .pmeta>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pitem .pmeta em{font-style:normal;color:var(--violet);font-weight:700;white-space:nowrap}
 /* 插件卡动作：在线看 / 打开 / 下载 */
 .pitem .pact{display:flex;align-items:center;gap:9px;flex:0 0 auto}
@@ -509,22 +514,14 @@ html[data-theme="light"] .proto-badge{color:#FFFFFF}
   border:1px solid rgba(255,194,75,.42);padding:4px 8px;
   max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
-/* 投稿扩展包：必须叠加在原作基础设定上使用 */
-.pitem.pack{border-color:rgba(255,194,75,.42);background:linear-gradient(160deg,rgba(255,194,75,.07),transparent 62%);grid-column:span 2}
-.pitem.pack:hover{border-color:rgba(255,194,75,.7)}
+/* 投稿扩展包：和普通插件卡同样大小，只用金色边区分 */
+.pitem.pack{border-color:rgba(255,194,75,.42);background:linear-gradient(160deg,rgba(255,194,75,.07),transparent 62%)}
+.pitem.pack:hover{border-color:rgba(255,194,75,.7);background:linear-gradient(160deg,rgba(255,194,75,.14),transparent 62%)}
 .pitem.pack .dep{
   font-family:ui-monospace,monospace;font-size:9.5px;letter-spacing:.09em;
   color:var(--gold);border:1px dashed rgba(255,194,75,.45);padding:4px 8px;line-height:1.3;
-  align-self:flex-start;
+  align-self:flex-start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
-.pitem.pack .depnote{margin:0;font-size:11px;line-height:1.6;color:var(--dim2)}
-.pitem.pack .packfiles{display:flex;flex-wrap:wrap;gap:5px 12px;margin:2px 0 0;padding:0;list-style:none;width:100%}
-.pitem.pack .packfiles a{
-  font-size:11px;color:var(--dim2);text-decoration:none;border-bottom:1px dotted var(--line2);
-  line-height:1.4;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
-.pitem.pack .packfiles a:hover{color:var(--violet);border-color:var(--violet)}
-.pitem.pack .btn{height:34px;font-size:12px;justify-content:center}
 .lane-empty{
   margin:8px 0 0;padding:16px;border:1px dashed var(--line2);
   color:var(--dim2);font-size:12px;line-height:1.8;
@@ -536,6 +533,16 @@ html[data-theme="light"] .proto-badge{color:#FFFFFF}
 }
 .submitbox h4{margin:0;font-size:14px;color:var(--submit-ink);font-weight:700;letter-spacing:.02em}
 .submitbox p{margin:0;color:var(--sub);font-size:13px;line-height:1.8}
+
+/* 角色卡插件：挂在插件工坊里，用同一种卡，只多一行作品标签 */
+.lane-chars{margin-top:22px}
+.lane-note{margin:0 0 12px;color:var(--sub);font-size:12.5px;line-height:1.8}
+.lane-chars .pgrid{margin-top:0}
+.pitem .pwork{
+  align-self:flex-start;font-family:ui-monospace,monospace;font-size:9.5px;letter-spacing:.08em;
+  line-height:1.1;color:var(--pk,var(--violet));border:1px dashed var(--pls,var(--proto-line));padding:4px 7px;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
 
 /* ================= 页脚 ================= */
 .foot{
@@ -765,7 +772,8 @@ button.rt.plain:hover{text-decoration:none;color:inherit}
   .lanes{margin-top:22px}
   .pgrid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
   .pitem{padding:12px 13px}
-  .pitem.pack{grid-column:span 2}
+  /* 角色卡插件栏 */
+  .lane-chars{margin-top:18px}
   .foot{padding:24px 16px}
   .sign{padding:22px 16px 30px}
   .sign .s2{font-size:11.5px}
@@ -774,7 +782,6 @@ button.rt.plain:hover{text-decoration:none;color:inherit}
   .hero-side{display:none}
   .hero h1{font-size:clamp(28px,11.5vw,40px)}
   .pgrid{grid-template-columns:1fr}
-  .pitem.pack{grid-column:span 1}
   .panel-act .btn{flex:1 1 100%}
 }
 @media(prefers-reduced-motion:reduce){
@@ -1034,7 +1041,7 @@ html[data-theme="light"] .card .sheen{background:linear-gradient(105deg,transpar
     <h2>插件工坊</h2>
     <p class="ws-en">PLUGIN WORKSHOP</p>
   </div>
-  <p class="ws-desc">插件是能<b>插进任何一部作品</b>的额外设定：道具、规则、魔改。走「通道协议」进入，加载后<b>插件优先级高于基础设定</b>，冲突时以插件为准。<br>注意：带<b>「扩展包」</b>标记的投稿不能单独使用，必须<b>叠加在对应作品的基础设定上</b>——先喂那部作品的 00 号，再喂这个包。</p>
+  <p class="ws-desc">插件走<b>「通道协议」</b>，后续加载的插件<b>优先级高于基础设定</b>，冲突时会以插件为准。<br>注意：带<b>「扩展包」</b>标记的投稿不能单独使用，必须<b>叠加在对应作品的基础设定上</b>。</p>
 
   <div class="proto" id="proto"></div>
 
@@ -1056,6 +1063,17 @@ html[data-theme="light"] .card .sheen{background:linear-gradient(105deg,transpar
       <div class="pgrid" id="pgridGuest"></div>
       <p class="lane-empty" id="guestEmpty" style="display:none">还没有投稿。你写的插件发到群里，我试过就收进这里。</p>
     </div>
+  </div>
+
+  <div class="lane lane-chars">
+    <div class="lane-head">
+      <span class="dot" style="background:var(--hot)"></span>
+      <h3>角色卡插件</h3>
+      <span>CHARACTER</span>
+    </div>
+    <p class="lane-note">角色卡插件同样走「通道协议」。</p>
+    <div class="pgrid" id="pgridChars"></div>
+    <p class="lane-empty" id="charsEmpty" style="display:none">还没有角色卡插件。</p>
   </div>
 
   <div class="submitbox">
@@ -1219,7 +1237,7 @@ html[data-theme="light"] .card .sheen{background:linear-gradient(105deg,transpar
 
 <script>
 /* DATA_START */
-window.SITE_DATA = {"updated":"2026-12-04","site":"特摄同人 · 设定屋","categories":[{"id":"rider","name":"假面骑士","en":"KAMEN RIDER","accent":"#FF3B8D"},{"id":"ultra","name":"奥特曼","en":"ULTRAMAN","accent":"#35E7FF"},{"id":"sentai","name":"超级战队","en":"SUPER SENTAI","accent":"#FFC24B"}],"series":[{"id":"gaia","cat":"ultra","name":"盖亚奥特曼","en":"ULTRAMAN GAIA","accent":"#3D8BFF","y":1998,"count":7,"kb":173,"zip":"downloads/gaia.zip","files":[{"n":"00","title":"运行者手册","name":"编号00·运行者手册.md","path":"files/gaia/编号00·运行者手册.md","kb":28,"ext":"md","order":0},{"n":"01","title":"核心二人组与相关人物","name":"编号01·核心二人组与相关人物.md","path":"files/gaia/编号01·核心二人组与相关人物.md","kb":20,"ext":"md","order":1},{"n":"02","title":"XIG全员角色卡","name":"编号02·XIG全员角色卡.md","path":"files/gaia/编号02·XIG全员角色卡.md","kb":30,"ext":"md","order":2},{"n":"03","title":"炼金之星与KCB记者组","name":"编号03·炼金之星与KCB记者组.md","path":"files/gaia/编号03·炼金之星与KCB记者组.md","kb":30,"ext":"md","order":3},{"n":"04","title":"怪兽与敌人","name":"编号04·怪兽与敌人.md","path":"files/gaia/编号04·怪兽与敌人.md","kb":30,"ext":"md","order":4},{"n":"05","title":"世界观与装备","name":"编号05·世界观与装备.md","path":"files/gaia/编号05·世界观与装备.md","kb":14,"ext":"md","order":5},{"n":"06","title":"锚点、推演与战斗规则","name":"编号06·锚点、推演与战斗规则.md","path":"files/gaia/编号06·锚点、推演与战斗规则.md","kb":21,"ext":"md","order":6}]},{"id":"ryuki","cat":"rider","name":"假面骑士 Ryuki","en":"KAMEN RIDER RYUKI","accent":"#8B5CFF","y":2002,"count":6,"kb":144,"zip":"downloads/ryuki.zip","files":[{"n":"00","title":"运行核心与锚点","name":"编号00·运行核心与锚点.md","path":"files/ryuki/编号00·运行核心与锚点.md","kb":26,"ext":"md","order":0},{"n":"01","title":"镜世界与骑士系统","name":"编号01·镜世界与骑士系统.md","path":"files/ryuki/编号01·镜世界与骑士系统.md","kb":16,"ext":"md","order":1},{"n":"02-A","title":"镜世界中的对应与介入关系","name":"编号02-A·镜世界中的对应与介入关系.md","path":"files/ryuki/编号02-A·镜世界中的对应与介入关系.md","kb":26,"ext":"md","order":2},{"n":"02-B","title":"契约、复仇与独立参战关系","name":"编号02-B·契约、复仇与独立参战关系.md","path":"files/ryuki/编号02-B·契约、复仇与独立参战关系.md","kb":38,"ext":"md","order":2},{"n":"03","title":"生活侧与组织","name":"编号03·生活侧与组织.md","path":"files/ryuki/编号03·生活侧与组织.md","kb":21,"ext":"md","order":3},{"n":"04","title":"规则层与镜怪物","name":"编号04·规则层与镜怪物.md","path":"files/ryuki/编号04·规则层与镜怪物.md","kb":16,"ext":"md","order":4}]},{"id":"faiz","cat":"rider","name":"假面骑士 Faiz","en":"KAMEN RIDER 555","accent":"#FFD23F","y":2003,"count":6,"kb":222,"zip":"downloads/faiz.zip","files":[{"n":"00","title":"STANDING BY","name":"编号00·STANDING BY.md","path":"files/faiz/编号00·STANDING BY.md","kb":24,"ext":"md","order":0},{"n":"01","title":"灰色的城市","name":"编号01·灰色的城市.md","path":"files/faiz/编号01·灰色的城市.md","kb":45,"ext":"md","order":1},{"n":"02","title":"555·913·333","name":"编号02·555·913·333.md","path":"files/faiz/编号02·555·913·333.md","kb":33,"ext":"md","order":2},{"n":"03","title":"活人与归来者","name":"编号03·活人与归来者.md","path":"files/faiz/编号03·活人与归来者.md","kb":38,"ext":"md","order":3},{"n":"04","title":"灰之群像","name":"编号04·灰之群像.md","path":"files/faiz/编号04·灰之群像.md","kb":39,"ext":"md","order":4},{"n":"05","title":"“热闹”东京","name":"编号05·“热闹”东京.md","path":"files/faiz/编号05·“热闹”东京.md","kb":43,"ext":"md","order":5}]},{"id":"blade","cat":"rider","name":"假面骑士 Blade","en":"KAMEN RIDER BLADE","accent":"#4D7CFE","y":2004,"count":5,"kb":153,"zip":"downloads/blade.zip","files":[{"n":"00","title":"运行核心与锚点","name":"编号00·运行核心与锚点.md","path":"files/blade/编号00·运行核心与锚点.md","kb":30,"ext":"md","order":0},{"n":"01","title":"世界观与设备集","name":"编号01·世界观与设备集.md","path":"files/blade/编号01·世界观与设备集.md","kb":19,"ext":"md","order":1},{"n":"02","title":"骑士与关系者","name":"编号02·骑士与关系者.md","path":"files/blade/编号02·骑士与关系者.md","kb":34,"ext":"md","order":2},{"n":"03","title":"白井农场与栗原家","name":"编号03·白井农场与栗原家.md","path":"files/blade/编号03·白井农场与栗原家.md","kb":38,"ext":"md","order":3},{"n":"04","title":"BOARD暗面与Undead侧","name":"编号04·BOARD暗面与Undead侧.md","path":"files/blade/编号04·BOARD暗面与Undead侧.md","kb":32,"ext":"md","order":4}]},{"id":"den-o","cat":"rider","name":"假面骑士 Den-O","en":"KAMEN RIDER DEN-O","accent":"#B05CFF","y":2007,"count":5,"kb":213,"zip":"downloads/den-o.zip","files":[{"n":"00","title":"零番线","name":"编号00·零番线.md","path":"files/den-o/编号00·零番线.md","kb":36,"ext":"md","order":0},{"n":"01","title":"时之沙海","name":"编号01·时之沙海.md","path":"files/den-o/编号01·时之沙海.md","kb":33,"ext":"md","order":1},{"n":"02","title":"同行者","name":"编号02·同行者.md","path":"files/den-o/编号02·同行者.md","kb":58,"ext":"md","order":2},{"n":"03","title":"车身与车票","name":"编号03·车身与车票.md","path":"files/den-o/编号03·车身与车票.md","kb":33,"ext":"md","order":3},{"n":"04","title":"月台的另一端","name":"编号04·月台的另一端.md","path":"files/den-o/编号04·月台的另一端.md","kb":52,"ext":"md","order":4}]},{"id":"w","cat":"rider","name":"假面骑士 W","en":"KAMEN RIDER DOUBLE","accent":"#3DDC97","y":2009,"count":6,"kb":271,"zip":"downloads/w.zip","files":[{"n":"00","title":"运行核心与锚点","name":"编号00·运行核心与锚点.md","path":"files/w/编号00·运行核心与锚点.md","kb":42,"ext":"md","order":0},{"n":"01","title":"世界观与设备集","name":"编号01·世界观与设备集.md","path":"files/w/编号01·世界观与设备集.md","kb":30,"ext":"md","order":1},{"n":"02","title":"主要骑士","name":"编号02·主要骑士.md","path":"files/w/编号02·主要骑士.md","kb":50,"ext":"md","order":2},{"n":"03","title":"反派与敌人","name":"编号03·反派与敌人.md","path":"files/w/编号03·反派与敌人.md","kb":68,"ext":"md","order":3},{"n":"04","title":"配角与辅助","name":"编号04·配角与辅助.md","path":"files/w/编号04·配角与辅助.md","kb":42,"ext":"md","order":4},{"n":"05","title":"NEVER与剧场版角色","name":"编号05·NEVER与剧场版角色.md","path":"files/w/编号05·NEVER与剧场版角色.md","kb":39,"ext":"md","order":5}]},{"id":"wizard","cat":"rider","name":"假面骑士 Wizard","en":"KAMEN RIDER WIZARD","accent":"#FFB400","y":2012,"count":6,"kb":106,"zip":"downloads/wizard.zip","files":[{"n":"00","title":"运行核心与锚点","name":"编号00·运行核心与锚点.md","path":"files/wizard/编号00·运行核心与锚点.md","kb":30,"ext":"md","order":0},{"n":"01","title":"世界观","name":"编号01·世界观.md","path":"files/wizard/编号01·世界观.md","kb":11,"ext":"md","order":1},{"n":"02","title":"双骑士卷","name":"编号02·双骑士卷.md","path":"files/wizard/编号02·双骑士卷.md","kb":18,"ext":"md","order":2},{"n":"03","title":"日常与支援卷","name":"编号03·日常与支援卷.md","path":"files/wizard/编号03·日常与支援卷.md","kb":17,"ext":"md","order":3},{"n":"04","title":"反派与黑幕卷","name":"编号04·反派与黑幕卷.md","path":"files/wizard/编号04·反派与黑幕卷.md","kb":15,"ext":"md","order":4},{"n":"05","title":"体制、配角与生成规则卷","name":"编号05·体制、配角与生成规则卷.md","path":"files/wizard/编号05·体制、配角与生成规则卷.md","kb":14,"ext":"md","order":5}]},{"id":"drive","cat":"rider","name":"假面骑士 Drive","en":"KAMEN RIDER DRIVE","accent":"#FF3B5C","y":2014,"count":5,"kb":219,"zip":"downloads/drive.zip","files":[{"n":"00","title":"运行核心与锚点","name":"编号00·运行核心与锚点.md","path":"files/drive/编号00·运行核心与锚点.md","kb":36,"ext":"md","order":0},{"n":"01","title":"世界驾驶手册","name":"编号01·世界驾驶手册.md","path":"files/drive/编号01·世界驾驶手册.md","kb":42,"ext":"md","order":1},{"n":"02","title":"驾驶席上的核心骑士","name":"编号02·驾驶席上的核心骑士.md","path":"files/drive/编号02·驾驶席上的核心骑士.md","kb":49,"ext":"md","order":2},{"n":"03","title":"Roidmude阵营档案","name":"编号03·Roidmude阵营档案.md","path":"files/drive/编号03·Roidmude阵营档案.md","kb":43,"ext":"md","order":3},{"n":"04","title":"特状课与辅助阵营","name":"编号04·特状课与辅助阵营.md","path":"files/drive/编号04·特状课与辅助阵营.md","kb":48,"ext":"md","order":4}]},{"id":"ultra-x","cat":"ultra","name":"艾克斯奥特曼","en":"ULTRAMAN X","accent":"#2ED9C3","y":2015,"count":6,"kb":381,"zip":"downloads/ultra-x.zip","files":[{"n":"00","title":"X终端·运行核心与锚点","name":"编号00·X终端·运行核心与锚点.md","path":"files/ultra-x/编号00·X终端·运行核心与锚点.md","kb":47,"ext":"md","order":0},{"n":"01","title":"火花人偶与耀斑","name":"编号01·火花人偶与耀斑.md","path":"files/ultra-x/编号01·火花人偶与耀斑.md","kb":41,"ext":"md","order":1},{"n":"02","title":"Xio队员","name":"编号02·Xio队员.md","path":"files/ultra-x/编号02·Xio队员.md","kb":85,"ext":"md","order":2},{"n":"03","title":"协战者与家属","name":"编号03·协战者与家属.md","path":"files/ultra-x/编号03·协战者与家属.md","kb":53,"ext":"md","order":3},{"n":"04","title":"主要反派与宇宙人","name":"编号04·主要反派与宇宙人.md","path":"files/ultra-x/编号04·主要反派与宇宙人.md","kb":104,"ext":"md","order":4},{"n":"05","title":"怪兽与电子装甲图鉴","name":"编号05·怪兽与电子装甲图鉴.md","path":"files/ultra-x/编号05·怪兽与电子装甲图鉴.md","kb":51,"ext":"md","order":5}]},{"id":"ex-aid","cat":"rider","name":"假面骑士 Ex-Aid","en":"KAMEN RIDER EX-AID","accent":"#FF5FD2","y":2016,"count":5,"kb":202,"zip":"downloads/ex-aid.zip","files":[{"n":"00","title":"运行核心与锚点","name":"编号00·运行核心与锚点.md","path":"files/ex-aid/编号00·运行核心与锚点.md","kb":39,"ext":"md","order":0},{"n":"01","title":"世界观与设备集","name":"编号01·世界观与设备集.md","path":"files/ex-aid/编号01·世界观与设备集.md","kb":24,"ext":"md","order":1},{"n":"02","title":"主要骑士","name":"编号02·主要骑士.md","path":"files/ex-aid/编号02·主要骑士.md","kb":54,"ext":"md","order":2},{"n":"03","title":"反派与敌人","name":"编号03·反派与敌人.md","path":"files/ex-aid/编号03·反派与敌人.md","kb":37,"ext":"md","order":3},{"n":"04","title":"配角与辅助","name":"编号04·配角与辅助.md","path":"files/ex-aid/编号04·配角与辅助.md","kb":48,"ext":"md","order":4}]},{"id":"orb","cat":"ultra","name":"欧布奥特曼：原生之初","en":"ULTRAMAN ORB · ORIGIN SAGA","accent":"#FF7A3D","y":2016,"count":4,"kb":67,"zip":"downloads/orb.zip","files":[{"n":"00","title":"运行核心与锚点","name":"编号00·运行核心与锚点.md","path":"files/orb/编号00·运行核心与锚点.md","kb":17,"ext":"md","order":0},{"n":"01","title":"世界观与规则集","name":"编号01·世界观与规则集.md","path":"files/orb/编号01·世界观与规则集.md","kb":12,"ext":"md","order":1},{"n":"02","title":"核心角色卡","name":"编号02·核心角色卡.md","path":"files/orb/编号02·核心角色卡.md","kb":23,"ext":"md","order":2},{"n":"03","title":"外部与辅助角色卡","name":"编号03·外部与辅助角色卡.md","path":"files/orb/编号03·外部与辅助角色卡.md","kb":15,"ext":"md","order":3}]},{"id":"build","cat":"rider","name":"假面骑士 Build","en":"KAMEN RIDER BUILD","accent":"#29D8FF","y":2017,"count":5,"kb":181,"zip":"downloads/build.zip","files":[{"n":"00","title":"Build驱动器运行协议","name":"编号00·Build驱动器运行协议.md","path":"files/build/编号00·Build驱动器运行协议.md","kb":19,"ext":"md","order":0},{"n":"01","title":"天空之壁与满装瓶罐","name":"编号01·天空之壁与满装瓶罐.md","path":"files/build/编号01·天空之壁与满装瓶罐.md","kb":29,"ext":"md","order":1},{"n":"02","title":"Build系变身者","name":"编号02·Build系变身者.md","path":"files/build/编号02·Build系变身者.md","kb":49,"ext":"md","order":2},{"n":"03","title":"Evolto与浮士德","name":"编号03·Evolto与浮士德.md","path":"files/build/编号03·Evolto与浮士德.md","kb":36,"ext":"md","order":3},{"n":"04","title":"Nascita与关系者","name":"编号04·Nascita与关系者.md","path":"files/build/编号04·Nascita与关系者.md","kb":48,"ext":"md","order":4}]},{"id":"lupat","cat":"sentai","name":"快盗战队 VS 警察战队","en":"LUPINRANGER VS PATRANGER","accent":"#FF4466","y":2018,"count":5,"kb":117,"zip":"downloads/lupat.zip","files":[{"n":"00","title":"运行核心与锚点","name":"编号00·运行核心与锚点.md","path":"files/lupat/编号00·运行核心与锚点.md","kb":25,"ext":"md","order":0},{"n":"01","title":"世界观、地点与设备","name":"编号01·世界观、地点与设备.md","path":"files/lupat/编号01·世界观、地点与设备.md","kb":13,"ext":"md","order":1},{"n":"02","title":"快盗侧","name":"编号02·快盗侧.md","path":"files/lupat/编号02·快盗侧.md","kb":27,"ext":"md","order":2},{"n":"03","title":"警察侧与日常侧","name":"编号03·警察侧与日常侧.md","path":"files/lupat/编号03·警察侧与日常侧.md","kb":27,"ext":"md","order":3},{"n":"04","title":"僵格拉侧","name":"编号04·僵格拉侧.md","path":"files/lupat/编号04·僵格拉侧.md","kb":27,"ext":"md","order":4}]},{"id":"zi-o","cat":"rider","name":"假面骑士 Zi-O","en":"KAMEN RIDER ZI-O","accent":"#FF3B8D","y":2018,"count":6,"kb":214,"zip":"downloads/zi-o.zip","files":[{"n":"00","title":"零时·运行核心","name":"编号00·零时·运行核心.md","path":"files/zi-o/编号00·零时·运行核心.md","kb":34,"ext":"md","order":0},{"n":"01","title":"时之律法","name":"编号01·时之律法.md","path":"files/zi-o/编号01·时之律法.md","kb":29,"ext":"md","order":1},{"n":"02","title":"腕上王权","name":"编号02·腕上王权.md","path":"files/zi-o/编号02·腕上王权.md","kb":55,"ext":"md","order":2},{"n":"03","title":"伪王名录","name":"编号03·伪王名录.md","path":"files/zi-o/编号03·伪王名录.md","kb":33,"ext":"md","order":3},{"n":"04","title":"纪元表盘","name":"编号04·纪元表盘.md","path":"files/zi-o/编号04·纪元表盘.md","kb":34,"ext":"md","order":4},{"n":"05","title":"九时五刻","name":"编号05·九时五刻.md","path":"files/zi-o/编号05·九时五刻.md","kb":30,"ext":"md","order":5}]},{"id":"geats","cat":"rider","name":"假面骑士 Geats","en":"KAMEN RIDER GEATS","accent":"#FF9F1C","y":2022,"count":8,"kb":259,"zip":"downloads/geats.zip","files":[{"n":"00","title":"运行核心与锚点（LaTeX版）","name":"编号00·运行核心与锚点（LaTeX版）.md","path":"files/geats/编号00·运行核心与锚点（LaTeX版）.md","kb":28,"ext":"md","order":0},{"n":"00","title":"运行核心与锚点","name":"编号00·运行核心与锚点.md","path":"files/geats/编号00·运行核心与锚点.md","kb":23,"ext":"md","order":0},{"n":"01","title":"世界观与规则集","name":"编号01·世界观与规则集.md","path":"files/geats/编号01·世界观与规则集.md","kb":24,"ext":"md","order":1},{"n":"02","title":"参赛者","name":"编号02·参赛者.md","path":"files/geats/编号02·参赛者.md","kb":46,"ext":"md","order":2},{"n":"03","title":"运营方","name":"编号03·运营方.md","path":"files/geats/编号03·运营方.md","kb":46,"ext":"md","order":3},{"n":"04","title":"未来观众与赞助商","name":"编号04·未来观众与赞助商.md","path":"files/geats/编号04·未来观众与赞助商.md","kb":42,"ext":"md","order":4},{"n":"05","title":"邪魔徒侧","name":"编号05·邪魔徒侧.md","path":"files/geats/编号05·邪魔徒侧.md","kb":19,"ext":"md","order":5},{"n":"06","title":"现实侧","name":"编号06·现实侧.md","path":"files/geats/编号06·现实侧.md","kb":30,"ext":"md","order":6}]},{"id":"gozyuger","cat":"sentai","name":"头号战队 豪兽者","en":"NO.1 SENTAI GOZYUGER","accent":"#FFC93C","y":2025,"count":5,"kb":157,"zip":"downloads/gozyuger.zip","files":[{"n":"00","title":"运行核心与锚点","name":"编号00·运行核心与锚点.md","path":"files/gozyuger/编号00·运行核心与锚点.md","kb":22,"ext":"md","order":0},{"n":"01","title":"世界观、戒指与争霸规则","name":"编号01·世界观、戒指与争霸规则.md","path":"files/gozyuger/编号01·世界观、戒指与争霸规则.md","kb":21,"ext":"md","order":1},{"n":"02","title":"豪兽者侧","name":"编号02·豪兽者侧.md","path":"files/gozyuger/编号02·豪兽者侧.md","kb":29,"ext":"md","order":2},{"n":"03","title":"布莱丹与灾厄侧","name":"编号03·布莱丹与灾厄侧.md","path":"files/gozyuger/编号03·布莱丹与灾厄侧.md","kb":47,"ext":"md","order":3},{"n":"04","title":"宇宙战士与日常侧","name":"编号04·宇宙战士与日常侧.md","path":"files/gozyuger/编号04·宇宙战士与日常侧.md","kb":38,"ext":"md","order":4}]},{"id":"zzz","cat":"rider","name":"假面骑士 ZZZ","en":"KAMEN RIDER ZZZ","accent":"#7B6CFF","y":2025,"count":5,"kb":207,"zip":"downloads/zzz.zip","files":[{"n":"00","title":"零号作战室","name":"编号00·零号作战室.md","path":"files/zzz/编号00·零号作战室.md","kb":30,"ext":"md","order":0},{"n":"01","title":"梦与现实的边界","name":"编号01·梦与现实的边界.md","path":"files/zzz/编号01·梦与现实的边界.md","kb":40,"ext":"md","order":1},{"n":"02","title":"梦境特工档案","name":"编号02·梦境特工档案.md","path":"files/zzz/编号02·梦境特工档案.md","kb":61,"ext":"md","order":2},{"n":"03","title":"暗码内部档案","name":"编号03·暗码内部档案.md","path":"files/zzz/编号03·暗码内部档案.md","kb":39,"ext":"md","order":3},{"n":"04","title":"噩梦目录","name":"编号04·噩梦目录.md","path":"files/zzz/编号04·噩梦目录.md","kb":37,"ext":"md","order":4}]}],"plugins":{"protocol":{"name":"特摄二创插件通道协议.md","title":"特摄二创插件通道协议","path":"files/plugins/特摄二创插件通道协议.md","kb":3,"ext":"md"},"note":{"name":"插件说明（先看这个）.jpg","path":"files/plugins/插件说明（先看这个）.jpg","kb":241,"ext":"jpg"},"own":[{"name":"[通用型][管理员权限][不同意提供].md","title":"管理员权限","path":"files/plugins/[通用型][管理员权限][不同意提供].md","kb":2,"ext":"md","by":"不同意"},{"name":"[通用型][无限财富][不同意提供].md","title":"无限财富","path":"files/plugins/[通用型][无限财富][不同意提供].md","kb":3,"ext":"md","by":"不同意"},{"name":"[通用型][性转苹果汁][不同意提供].md","title":"性转苹果汁","path":"files/plugins/[通用型][性转苹果汁][不同意提供].md","kb":2,"ext":"md","by":"不同意"},{"name":"[通用型][遗忘风铃][不同意提供].md","title":"遗忘风铃","path":"files/plugins/[通用型][遗忘风铃][不同意提供].md","kb":3,"ext":"md","by":"不同意"}],"guest":[{"name":"[通用型][假面骑士装B系统][。。。。提供].html","title":"假面骑士装B系统","path":"files/plugins/[通用型][假面骑士装B系统][。。。。提供].html","kb":7,"ext":"html","by":"。。。。"},{"name":"[假面骑士Drive][1-48集台词脚本][角色卡大更新][GAIM提供]","title":"Drive · 角色卡大更新","kind":"pack","dep":"假面骑士 Drive","by":"GAIM","zip":"downloads/pack-1.zip","kb":660,"count":7,"files":[{"name":"编号00·运行核心与锚点.docx","title":"编号00·运行核心与锚点","path":"files/plugins/pack-1/编号00·运行核心与锚点.docx","kb":38},{"name":"编号01·世界驾驶手册.docx","title":"编号01·世界驾驶手册","path":"files/plugins/pack-1/编号01·世界驾驶手册.docx","kb":33},{"name":"编号02·驾驶席上的核心骑士.docx","title":"编号02·驾驶席上的核心骑士","path":"files/plugins/pack-1/编号02·驾驶席上的核心骑士.docx","kb":41},{"name":"编号03·Roidmude阵营档案.docx","title":"编号03·Roidmude阵营档案","path":"files/plugins/pack-1/编号03·Roidmude阵营档案.docx","kb":41},{"name":"编号04·特状课与辅助阵营.docx","title":"编号04·特状课与辅助阵营","path":"files/plugins/pack-1/编号04·特状课与辅助阵营.docx","kb":42},{"name":"假面骑士Drive·角色卡档案.docx","title":"假面骑士Drive·角色卡档案","path":"files/plugins/pack-1/假面骑士Drive·角色卡档案.docx","kb":101},{"name":"假面骑士Drive·原作台词脚本全集.docx","title":"假面骑士Drive·原作台词脚本全集","path":"files/plugins/pack-1/假面骑士Drive·原作台词脚本全集.docx","kb":365}],"note":"1-48集台词脚本"}],"zip":"downloads/plugins.zip"},"stats":{"works":17,"files":95,"plugins":6}};
+window.SITE_DATA = {"updated":"2026-12-04","site":"特摄同人 · 设定屋","categories":[{"id":"rider","name":"假面骑士","en":"KAMEN RIDER","accent":"#FF3B8D"},{"id":"ultra","name":"奥特曼","en":"ULTRAMAN","accent":"#35E7FF"},{"id":"sentai","name":"超级战队","en":"SUPER SENTAI","accent":"#FFC24B"}],"series":[{"id":"gaia","cat":"ultra","name":"盖亚奥特曼","en":"ULTRAMAN GAIA","accent":"#3D8BFF","y":1998,"count":7,"kb":173.0,"zip":"downloads/gaia.zip","files":[{"n":"00","title":"运行者手册","name":"编号00·运行者手册.md","path":"files/gaia/编号00·运行者手册.md","kb":28.0,"ext":"md","order":0},{"n":"01","title":"核心二人组与相关人物","name":"编号01·核心二人组与相关人物.md","path":"files/gaia/编号01·核心二人组与相关人物.md","kb":20.0,"ext":"md","order":1},{"n":"02","title":"XIG全员角色卡","name":"编号02·XIG全员角色卡.md","path":"files/gaia/编号02·XIG全员角色卡.md","kb":30.0,"ext":"md","order":2},{"n":"03","title":"炼金之星与KCB记者组","name":"编号03·炼金之星与KCB记者组.md","path":"files/gaia/编号03·炼金之星与KCB记者组.md","kb":30.0,"ext":"md","order":3},{"n":"04","title":"怪兽与敌人","name":"编号04·怪兽与敌人.md","path":"files/gaia/编号04·怪兽与敌人.md","kb":30.0,"ext":"md","order":4},{"n":"05","title":"世界观与装备","name":"编号05·世界观与装备.md","path":"files/gaia/编号05·世界观与装备.md","kb":14.0,"ext":"md","order":5},{"n":"06","title":"锚点、推演与战斗规则","name":"编号06·锚点、推演与战斗规则.md","path":"files/gaia/编号06·锚点、推演与战斗规则.md","kb":21.0,"ext":"md","order":6}]},{"id":"ryuki","cat":"rider","name":"假面骑士 Ryuki","en":"KAMEN RIDER RYUKI","accent":"#8B5CFF","y":2002,"count":6,"kb":144.0,"zip":"downloads/ryuki.zip","files":[{"n":"00","title":"运行核心与锚点","name":"编号00·运行核心与锚点.md","path":"files/ryuki/编号00·运行核心与锚点.md","kb":26.0,"ext":"md","order":0},{"n":"01","title":"镜世界与骑士系统","name":"编号01·镜世界与骑士系统.md","path":"files/ryuki/编号01·镜世界与骑士系统.md","kb":16.0,"ext":"md","order":1},{"n":"02-A","title":"镜世界中的对应与介入关系","name":"编号02-A·镜世界中的对应与介入关系.md","path":"files/ryuki/编号02-A·镜世界中的对应与介入关系.md","kb":26.0,"ext":"md","order":2},{"n":"02-B","title":"契约、复仇与独立参战关系","name":"编号02-B·契约、复仇与独立参战关系.md","path":"files/ryuki/编号02-B·契约、复仇与独立参战关系.md","kb":38.0,"ext":"md","order":2},{"n":"03","title":"生活侧与组织","name":"编号03·生活侧与组织.md","path":"files/ryuki/编号03·生活侧与组织.md","kb":21.0,"ext":"md","order":3},{"n":"04","title":"规则层与镜怪物","name":"编号04·规则层与镜怪物.md","path":"files/ryuki/编号04·规则层与镜怪物.md","kb":16.0,"ext":"md","order":4}]},{"id":"faiz","cat":"rider","name":"假面骑士 Faiz","en":"KAMEN RIDER 555","accent":"#FFD23F","y":2003,"count":6,"kb":222.0,"zip":"downloads/faiz.zip","files":[{"n":"00","title":"STANDING BY","name":"编号00·STANDING BY.md","path":"files/faiz/编号00·STANDING BY.md","kb":24.0,"ext":"md","order":0},{"n":"01","title":"灰色的城市","name":"编号01·灰色的城市.md","path":"files/faiz/编号01·灰色的城市.md","kb":45.0,"ext":"md","order":1},{"n":"02","title":"555·913·333","name":"编号02·555·913·333.md","path":"files/faiz/编号02·555·913·333.md","kb":33.0,"ext":"md","order":2},{"n":"03","title":"活人与归来者","name":"编号03·活人与归来者.md","path":"files/faiz/编号03·活人与归来者.md","kb":38.0,"ext":"md","order":3},{"n":"04","title":"灰之群像","name":"编号04·灰之群像.md","path":"files/faiz/编号04·灰之群像.md","kb":39.0,"ext":"md","order":4},{"n":"05","title":"“热闹”东京","name":"编号05·“热闹”东京.md","path":"files/faiz/编号05·“热闹”东京.md","kb":43.0,"ext":"md","order":5}]},{"id":"blade","cat":"rider","name":"假面骑士 Blade","en":"KAMEN RIDER BLADE","accent":"#4D7CFE","y":2004,"count":5,"kb":153.0,"zip":"downloads/blade.zip","files":[{"n":"00","title":"运行核心与锚点","name":"编号00·运行核心与锚点.md","path":"files/blade/编号00·运行核心与锚点.md","kb":30.0,"ext":"md","order":0},{"n":"01","title":"世界观与设备集","name":"编号01·世界观与设备集.md","path":"files/blade/编号01·世界观与设备集.md","kb":19.0,"ext":"md","order":1},{"n":"02","title":"骑士与关系者","name":"编号02·骑士与关系者.md","path":"files/blade/编号02·骑士与关系者.md","kb":34.0,"ext":"md","order":2},{"n":"03","title":"白井农场与栗原家","name":"编号03·白井农场与栗原家.md","path":"files/blade/编号03·白井农场与栗原家.md","kb":38.0,"ext":"md","order":3},{"n":"04","title":"BOARD暗面与Undead侧","name":"编号04·BOARD暗面与Undead侧.md","path":"files/blade/编号04·BOARD暗面与Undead侧.md","kb":32.0,"ext":"md","order":4}]},{"id":"den-o","cat":"rider","name":"假面骑士 Den-O","en":"KAMEN RIDER DEN-O","accent":"#B05CFF","y":2007,"count":5,"kb":213.0,"zip":"downloads/den-o.zip","files":[{"n":"00","title":"零番线","name":"编号00·零番线.md","path":"files/den-o/编号00·零番线.md","kb":36.0,"ext":"md","order":0},{"n":"01","title":"时之沙海","name":"编号01·时之沙海.md","path":"files/den-o/编号01·时之沙海.md","kb":33.0,"ext":"md","order":1},{"n":"02","title":"同行者","name":"编号02·同行者.md","path":"files/den-o/编号02·同行者.md","kb":58.0,"ext":"md","order":2},{"n":"03","title":"车身与车票","name":"编号03·车身与车票.md","path":"files/den-o/编号03·车身与车票.md","kb":33.0,"ext":"md","order":3},{"n":"04","title":"月台的另一端","name":"编号04·月台的另一端.md","path":"files/den-o/编号04·月台的另一端.md","kb":52.0,"ext":"md","order":4}]},{"id":"w","cat":"rider","name":"假面骑士 W","en":"KAMEN RIDER DOUBLE","accent":"#3DDC97","y":2009,"count":6,"kb":271.0,"zip":"downloads/w.zip","files":[{"n":"00","title":"运行核心与锚点","name":"编号00·运行核心与锚点.md","path":"files/w/编号00·运行核心与锚点.md","kb":42.0,"ext":"md","order":0},{"n":"01","title":"世界观与设备集","name":"编号01·世界观与设备集.md","path":"files/w/编号01·世界观与设备集.md","kb":30.0,"ext":"md","order":1},{"n":"02","title":"主要骑士","name":"编号02·主要骑士.md","path":"files/w/编号02·主要骑士.md","kb":50.0,"ext":"md","order":2},{"n":"03","title":"反派与敌人","name":"编号03·反派与敌人.md","path":"files/w/编号03·反派与敌人.md","kb":68.0,"ext":"md","order":3},{"n":"04","title":"配角与辅助","name":"编号04·配角与辅助.md","path":"files/w/编号04·配角与辅助.md","kb":42.0,"ext":"md","order":4},{"n":"05","title":"NEVER与剧场版角色","name":"编号05·NEVER与剧场版角色.md","path":"files/w/编号05·NEVER与剧场版角色.md","kb":39.0,"ext":"md","order":5}]},{"id":"wizard","cat":"rider","name":"假面骑士 Wizard","en":"KAMEN RIDER WIZARD","accent":"#FFB400","y":2012,"count":6,"kb":106.0,"zip":"downloads/wizard.zip","files":[{"n":"00","title":"运行核心与锚点","name":"编号00·运行核心与锚点.md","path":"files/wizard/编号00·运行核心与锚点.md","kb":30.0,"ext":"md","order":0},{"n":"01","title":"世界观","name":"编号01·世界观.md","path":"files/wizard/编号01·世界观.md","kb":11.0,"ext":"md","order":1},{"n":"02","title":"双骑士卷","name":"编号02·双骑士卷.md","path":"files/wizard/编号02·双骑士卷.md","kb":18.0,"ext":"md","order":2},{"n":"03","title":"日常与支援卷","name":"编号03·日常与支援卷.md","path":"files/wizard/编号03·日常与支援卷.md","kb":17.0,"ext":"md","order":3},{"n":"04","title":"反派与黑幕卷","name":"编号04·反派与黑幕卷.md","path":"files/wizard/编号04·反派与黑幕卷.md","kb":15.0,"ext":"md","order":4},{"n":"05","title":"体制、配角与生成规则卷","name":"编号05·体制、配角与生成规则卷.md","path":"files/wizard/编号05·体制、配角与生成规则卷.md","kb":14.0,"ext":"md","order":5}]},{"id":"drive","cat":"rider","name":"假面骑士 Drive","en":"KAMEN RIDER DRIVE","accent":"#FF3B5C","y":2014,"count":5,"kb":219.0,"zip":"downloads/drive.zip","files":[{"n":"00","title":"运行核心与锚点","name":"编号00·运行核心与锚点.md","path":"files/drive/编号00·运行核心与锚点.md","kb":36.0,"ext":"md","order":0},{"n":"01","title":"世界驾驶手册","name":"编号01·世界驾驶手册.md","path":"files/drive/编号01·世界驾驶手册.md","kb":42.0,"ext":"md","order":1},{"n":"02","title":"驾驶席上的核心骑士","name":"编号02·驾驶席上的核心骑士.md","path":"files/drive/编号02·驾驶席上的核心骑士.md","kb":49.0,"ext":"md","order":2},{"n":"03","title":"Roidmude阵营档案","name":"编号03·Roidmude阵营档案.md","path":"files/drive/编号03·Roidmude阵营档案.md","kb":43.0,"ext":"md","order":3},{"n":"04","title":"特状课与辅助阵营","name":"编号04·特状课与辅助阵营.md","path":"files/drive/编号04·特状课与辅助阵营.md","kb":48.0,"ext":"md","order":4}]},{"id":"ultra-x","cat":"ultra","name":"艾克斯奥特曼","en":"ULTRAMAN X","accent":"#2ED9C3","y":2015,"count":6,"kb":381.0,"zip":"downloads/ultra-x.zip","files":[{"n":"00","title":"X终端·运行核心与锚点","name":"编号00·X终端·运行核心与锚点.md","path":"files/ultra-x/编号00·X终端·运行核心与锚点.md","kb":47.0,"ext":"md","order":0},{"n":"01","title":"火花人偶与耀斑","name":"编号01·火花人偶与耀斑.md","path":"files/ultra-x/编号01·火花人偶与耀斑.md","kb":41.0,"ext":"md","order":1},{"n":"02","title":"Xio队员","name":"编号02·Xio队员.md","path":"files/ultra-x/编号02·Xio队员.md","kb":85.0,"ext":"md","order":2},{"n":"03","title":"协战者与家属","name":"编号03·协战者与家属.md","path":"files/ultra-x/编号03·协战者与家属.md","kb":53.0,"ext":"md","order":3},{"n":"04","title":"主要反派与宇宙人","name":"编号04·主要反派与宇宙人.md","path":"files/ultra-x/编号04·主要反派与宇宙人.md","kb":104.0,"ext":"md","order":4},{"n":"05","title":"怪兽与电子装甲图鉴","name":"编号05·怪兽与电子装甲图鉴.md","path":"files/ultra-x/编号05·怪兽与电子装甲图鉴.md","kb":51.0,"ext":"md","order":5}]},{"id":"ex-aid","cat":"rider","name":"假面骑士 Ex-Aid","en":"KAMEN RIDER EX-AID","accent":"#FF5FD2","y":2016,"count":5,"kb":202.0,"zip":"downloads/ex-aid.zip","files":[{"n":"00","title":"运行核心与锚点","name":"编号00·运行核心与锚点.md","path":"files/ex-aid/编号00·运行核心与锚点.md","kb":39.0,"ext":"md","order":0},{"n":"01","title":"世界观与设备集","name":"编号01·世界观与设备集.md","path":"files/ex-aid/编号01·世界观与设备集.md","kb":24.0,"ext":"md","order":1},{"n":"02","title":"主要骑士","name":"编号02·主要骑士.md","path":"files/ex-aid/编号02·主要骑士.md","kb":54.0,"ext":"md","order":2},{"n":"03","title":"反派与敌人","name":"编号03·反派与敌人.md","path":"files/ex-aid/编号03·反派与敌人.md","kb":37.0,"ext":"md","order":3},{"n":"04","title":"配角与辅助","name":"编号04·配角与辅助.md","path":"files/ex-aid/编号04·配角与辅助.md","kb":48.0,"ext":"md","order":4}]},{"id":"orb","cat":"ultra","name":"欧布奥特曼：原生之初","en":"ULTRAMAN ORB · ORIGIN SAGA","accent":"#FF7A3D","y":2016,"count":4,"kb":67.0,"zip":"downloads/orb.zip","files":[{"n":"00","title":"运行核心与锚点","name":"编号00·运行核心与锚点.md","path":"files/orb/编号00·运行核心与锚点.md","kb":17.0,"ext":"md","order":0},{"n":"01","title":"世界观与规则集","name":"编号01·世界观与规则集.md","path":"files/orb/编号01·世界观与规则集.md","kb":12.0,"ext":"md","order":1},{"n":"02","title":"核心角色卡","name":"编号02·核心角色卡.md","path":"files/orb/编号02·核心角色卡.md","kb":23.0,"ext":"md","order":2},{"n":"03","title":"外部与辅助角色卡","name":"编号03·外部与辅助角色卡.md","path":"files/orb/编号03·外部与辅助角色卡.md","kb":15.0,"ext":"md","order":3}]},{"id":"build","cat":"rider","name":"假面骑士 Build","en":"KAMEN RIDER BUILD","accent":"#29D8FF","y":2017,"count":5,"kb":181.0,"zip":"downloads/build.zip","files":[{"n":"00","title":"Build驱动器运行协议","name":"编号00·Build驱动器运行协议.md","path":"files/build/编号00·Build驱动器运行协议.md","kb":19.0,"ext":"md","order":0},{"n":"01","title":"天空之壁与满装瓶罐","name":"编号01·天空之壁与满装瓶罐.md","path":"files/build/编号01·天空之壁与满装瓶罐.md","kb":29.0,"ext":"md","order":1},{"n":"02","title":"Build系变身者","name":"编号02·Build系变身者.md","path":"files/build/编号02·Build系变身者.md","kb":49.0,"ext":"md","order":2},{"n":"03","title":"Evolto与浮士德","name":"编号03·Evolto与浮士德.md","path":"files/build/编号03·Evolto与浮士德.md","kb":36.0,"ext":"md","order":3},{"n":"04","title":"Nascita与关系者","name":"编号04·Nascita与关系者.md","path":"files/build/编号04·Nascita与关系者.md","kb":48.0,"ext":"md","order":4}]},{"id":"lupat","cat":"sentai","name":"快盗战队 VS 警察战队","en":"LUPINRANGER VS PATRANGER","accent":"#FF4466","y":2018,"count":5,"kb":117.0,"zip":"downloads/lupat.zip","files":[{"n":"00","title":"运行核心与锚点","name":"编号00·运行核心与锚点.md","path":"files/lupat/编号00·运行核心与锚点.md","kb":25.0,"ext":"md","order":0},{"n":"01","title":"世界观、地点与设备","name":"编号01·世界观、地点与设备.md","path":"files/lupat/编号01·世界观、地点与设备.md","kb":13.0,"ext":"md","order":1},{"n":"02","title":"快盗侧","name":"编号02·快盗侧.md","path":"files/lupat/编号02·快盗侧.md","kb":27.0,"ext":"md","order":2},{"n":"03","title":"警察侧与日常侧","name":"编号03·警察侧与日常侧.md","path":"files/lupat/编号03·警察侧与日常侧.md","kb":27.0,"ext":"md","order":3},{"n":"04","title":"僵格拉侧","name":"编号04·僵格拉侧.md","path":"files/lupat/编号04·僵格拉侧.md","kb":27.0,"ext":"md","order":4}]},{"id":"zi-o","cat":"rider","name":"假面骑士 Zi-O","en":"KAMEN RIDER ZI-O","accent":"#FF3B8D","y":2018,"count":6,"kb":214.0,"zip":"downloads/zi-o.zip","files":[{"n":"00","title":"零时·运行核心","name":"编号00·零时·运行核心.md","path":"files/zi-o/编号00·零时·运行核心.md","kb":34.0,"ext":"md","order":0},{"n":"01","title":"时之律法","name":"编号01·时之律法.md","path":"files/zi-o/编号01·时之律法.md","kb":29.0,"ext":"md","order":1},{"n":"02","title":"腕上王权","name":"编号02·腕上王权.md","path":"files/zi-o/编号02·腕上王权.md","kb":55.0,"ext":"md","order":2},{"n":"03","title":"伪王名录","name":"编号03·伪王名录.md","path":"files/zi-o/编号03·伪王名录.md","kb":33.0,"ext":"md","order":3},{"n":"04","title":"纪元表盘","name":"编号04·纪元表盘.md","path":"files/zi-o/编号04·纪元表盘.md","kb":34.0,"ext":"md","order":4},{"n":"05","title":"九时五刻","name":"编号05·九时五刻.md","path":"files/zi-o/编号05·九时五刻.md","kb":30.0,"ext":"md","order":5}]},{"id":"geats","cat":"rider","name":"假面骑士 Geats","en":"KAMEN RIDER GEATS","accent":"#FF9F1C","y":2022,"count":8,"kb":259.0,"zip":"downloads/geats.zip","files":[{"n":"00","title":"运行核心与锚点","name":"编号00·运行核心与锚点.md","path":"files/geats/编号00·运行核心与锚点.md","kb":23.0,"ext":"md","order":0},{"n":"00","title":"运行核心与锚点（LaTeX版）","name":"编号00·运行核心与锚点（LaTeX版）.md","path":"files/geats/编号00·运行核心与锚点（LaTeX版）.md","kb":28.0,"ext":"md","order":0},{"n":"01","title":"世界观与规则集","name":"编号01·世界观与规则集.md","path":"files/geats/编号01·世界观与规则集.md","kb":24.0,"ext":"md","order":1},{"n":"02","title":"参赛者","name":"编号02·参赛者.md","path":"files/geats/编号02·参赛者.md","kb":46.0,"ext":"md","order":2},{"n":"03","title":"运营方","name":"编号03·运营方.md","path":"files/geats/编号03·运营方.md","kb":46.0,"ext":"md","order":3},{"n":"04","title":"未来观众与赞助商","name":"编号04·未来观众与赞助商.md","path":"files/geats/编号04·未来观众与赞助商.md","kb":42.0,"ext":"md","order":4},{"n":"05","title":"邪魔徒侧","name":"编号05·邪魔徒侧.md","path":"files/geats/编号05·邪魔徒侧.md","kb":19.0,"ext":"md","order":5},{"n":"06","title":"现实侧","name":"编号06·现实侧.md","path":"files/geats/编号06·现实侧.md","kb":30.0,"ext":"md","order":6}]},{"id":"gozyuger","cat":"sentai","name":"头号战队 豪兽者","en":"NO.1 SENTAI GOZYUGER","accent":"#FFC93C","y":2025,"count":5,"kb":157.0,"zip":"downloads/gozyuger.zip","files":[{"n":"00","title":"运行核心与锚点","name":"编号00·运行核心与锚点.md","path":"files/gozyuger/编号00·运行核心与锚点.md","kb":22.0,"ext":"md","order":0},{"n":"01","title":"世界观、戒指与争霸规则","name":"编号01·世界观、戒指与争霸规则.md","path":"files/gozyuger/编号01·世界观、戒指与争霸规则.md","kb":21.0,"ext":"md","order":1},{"n":"02","title":"豪兽者侧","name":"编号02·豪兽者侧.md","path":"files/gozyuger/编号02·豪兽者侧.md","kb":29.0,"ext":"md","order":2},{"n":"03","title":"布莱丹与灾厄侧","name":"编号03·布莱丹与灾厄侧.md","path":"files/gozyuger/编号03·布莱丹与灾厄侧.md","kb":47.0,"ext":"md","order":3},{"n":"04","title":"宇宙战士与日常侧","name":"编号04·宇宙战士与日常侧.md","path":"files/gozyuger/编号04·宇宙战士与日常侧.md","kb":38.0,"ext":"md","order":4}]},{"id":"zzz","cat":"rider","name":"假面骑士 ZZZ","en":"KAMEN RIDER ZZZ","accent":"#7B6CFF","y":2025,"count":5,"kb":207.0,"zip":"downloads/zzz.zip","files":[{"n":"00","title":"零号作战室","name":"编号00·零号作战室.md","path":"files/zzz/编号00·零号作战室.md","kb":30.0,"ext":"md","order":0},{"n":"01","title":"梦与现实的边界","name":"编号01·梦与现实的边界.md","path":"files/zzz/编号01·梦与现实的边界.md","kb":40.0,"ext":"md","order":1},{"n":"02","title":"梦境特工档案","name":"编号02·梦境特工档案.md","path":"files/zzz/编号02·梦境特工档案.md","kb":61.0,"ext":"md","order":2},{"n":"03","title":"暗码内部档案","name":"编号03·暗码内部档案.md","path":"files/zzz/编号03·暗码内部档案.md","kb":39.0,"ext":"md","order":3},{"n":"04","title":"噩梦目录","name":"编号04·噩梦目录.md","path":"files/zzz/编号04·噩梦目录.md","kb":37.0,"ext":"md","order":4}]}],"plugins":{"protocol":{"name":"特摄二创插件通道协议.md","title":"特摄二创插件通道协议","path":"files/plugins/特摄二创插件通道协议.md","kb":3.0,"ext":"md"},"note":{"name":"插件说明（先看这个）.jpg","path":"files/plugins/插件说明（先看这个）.jpg","kb":241.0,"ext":"jpg"},"own":[{"name":"[通用型][管理员权限][不同意提供].md","title":"管理员权限","path":"files/plugins/[通用型][管理员权限][不同意提供].md","kb":2.0,"ext":"md","by":"不同意"},{"name":"[通用型][无限财富][不同意提供].md","title":"无限财富","path":"files/plugins/[通用型][无限财富][不同意提供].md","kb":3.0,"ext":"md","by":"不同意"},{"name":"[通用型][性转苹果汁][不同意提供].md","title":"性转苹果汁","path":"files/plugins/[通用型][性转苹果汁][不同意提供].md","kb":2.0,"ext":"md","by":"不同意"},{"name":"[通用型][遗忘风铃][不同意提供].md","title":"遗忘风铃","path":"files/plugins/[通用型][遗忘风铃][不同意提供].md","kb":3.0,"ext":"md","by":"不同意"}],"guest":[{"name":"[通用型][假面骑士装B系统][。。。。提供].html","title":"假面骑士装B系统","path":"files/plugins/[通用型][假面骑士装B系统][。。。。提供].html","kb":7.0,"ext":"html","by":"。。。。"},{"name":"[假面骑士Drive][1-48集台词脚本][角色卡大更新][GAIM提供]","title":"Drive · 角色卡大更新","kind":"pack","dep":"假面骑士 Drive","by":"GAIM","zip":"downloads/pack-1.zip","kb":660.0,"count":7,"files":[{"name":"编号00·运行核心与锚点.docx","title":"编号00·运行核心与锚点","path":"files/plugins/pack-1/编号00·运行核心与锚点.docx","kb":38.0},{"name":"编号01·世界驾驶手册.docx","title":"编号01·世界驾驶手册","path":"files/plugins/pack-1/编号01·世界驾驶手册.docx","kb":33.0},{"name":"编号02·驾驶席上的核心骑士.docx","title":"编号02·驾驶席上的核心骑士","path":"files/plugins/pack-1/编号02·驾驶席上的核心骑士.docx","kb":41.0},{"name":"编号03·Roidmude阵营档案.docx","title":"编号03·Roidmude阵营档案","path":"files/plugins/pack-1/编号03·Roidmude阵营档案.docx","kb":41.0},{"name":"编号04·特状课与辅助阵营.docx","title":"编号04·特状课与辅助阵营","path":"files/plugins/pack-1/编号04·特状课与辅助阵营.docx","kb":42.0},{"name":"假面骑士Drive·角色卡档案.docx","title":"假面骑士Drive·角色卡档案","path":"files/plugins/pack-1/假面骑士Drive·角色卡档案.docx","kb":101.0},{"name":"假面骑士Drive·原作台词脚本全集.docx","title":"假面骑士Drive·原作台词脚本全集","path":"files/plugins/pack-1/假面骑士Drive·原作台词脚本全集.docx","kb":365.0}],"note":"1-48集台词脚本"}],"zip":"downloads/plugins.zip"},"chars":{"items":[{"name":"门矢士与海东大树.md","title":"门矢士与海东大树","sub":"门矢士与海东大树｜骑士角色卡","work":"假面骑士 Decade","by":"不同意","path":"files/chars/门矢士与海东大树.md","kb":45.0,"ext":"md","secs":7}],"zip":"downloads/chars.zip"},"stats":{"works":17,"files":95,"plugins":6,"chars":1}};
 /* DATA_END */
 </script>
 
@@ -1576,6 +1594,30 @@ window.SITE_DATA = {"updated":"2026-12-04","site":"特摄同人 · 设定屋","c
     });
   });
 
+  // ---------- 配色：一张卡一个主色 ----------
+  var PALETTE = ['#8B5CFF','#2ED9C3','#FF3B8D','#4D7CFE','#FF3B5C','#3DDC97','#FF5FD2','#29D8FF'];
+  function rgbaOf(hex, a){
+    var h = String(hex||'').replace('#','');
+    if(h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+    var n = (h.length === 6) ? parseInt(h,16) : NaN;
+    if(isNaN(n)) return '';
+    return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')';
+  }
+  function accVars(hex){
+    if(!hex) return '';
+    return ' style="--pk:'+hex+';--pl:'+rgbaOf(hex,.55)+';--pg:'+rgbaOf(hex,.09)
+      +';--plh:'+rgbaOf(hex,.85)+';--pgh:'+rgbaOf(hex,.18)+';--pls:'+rgbaOf(hex,.6)+'"';
+  }
+  function workAccent(name){
+    var s = String(name||'').replace(/\s+/g,'').toLowerCase();
+    if(!s) return '';
+    var hit = (D.series||[]).filter(function(x){
+      var n = String(x.name||'').replace(/\s+/g,'').toLowerCase();
+      return n && (s.indexOf(n) >= 0 || n.indexOf(s) >= 0);
+    })[0];
+    return hit ? hit.accent : '';
+  }
+
   // ---------- 插件工坊 ----------
   (function renderPlugins(){
     var proto = PL.protocol;
@@ -1595,21 +1637,16 @@ window.SITE_DATA = {"updated":"2026-12-04","site":"特摄同人 · 设定屋","c
     } else {
       $('proto').style.display = 'none';
     }
-    function items(arr, withBy){
-      return (arr||[]).map(function(p){
+    function items(arr, withBy, base){
+      return (arr||[]).map(function(p, i){
         var byline = (p.by && withBy) ? ('<span class="byline">作者 · '+esc(p.by)+'</span>') : '';
         if(p.kind === 'pack'){
-          var lst = (p.files||[]).map(function(f){
-            return '<a href="'+encPath(f.path)+'" download="'+esc(f.name)+'" title="'+esc(f.name)+'" data-tr="扩展包|下载|'+esc(p.title||'')+'">'+esc(f.title||f.name)+'</a>';
-          }).join('');
           return '<div class="pitem pack">'
             + byline
-            + '<div class="dep">扩展包 · 依赖《'+esc(p.dep||'原作')+'》</div>'
             + '<h4>'+esc(p.title)+'</h4>'
-            + '<p class="depnote">不能单独开局：先加载《'+esc(p.dep||'原作')+'》的 00 号基础设定，再加载这个包。</p>'
-            + '<ul class="packfiles">'+lst+'</ul>'
-            + '<a class="btn btn-ghost" href="'+encPath(p.zip)+'" download="'+esc(p.title||'扩展包')+'.zip" data-tr="扩展包|下载|'+esc(p.title||'')+'">打包下载 · '+(p.count||0)+' 份 · '+fmtKB(p.kb)+'</a>'
-            + '<div class="pmeta"><span>PACK · '+(p.count||0)+' 份</span><em>下载 ↓</em></div>'
+            + '<div class="dep">《'+esc(p.dep||'原作')+'》扩展包</div>'
+            + '<div class="pmeta"><span>'+(p.count||0)+' 份 · '+fmtKB(p.kb)+'</span>'
+            +   '<span class="pact"><a class="pa" href="'+encPath(p.zip)+'" download="'+esc(p.title||'扩展包')+'.zip" data-tr="扩展包|下载|'+esc(p.title||'')+'">打包下载 ↓</a></span></div>'
             + '</div>';
         }
         var acts = '', ext = (p.ext||'').toLowerCase();
@@ -1619,15 +1656,15 @@ window.SITE_DATA = {"updated":"2026-12-04","site":"特摄同人 · 设定屋","c
           acts += '<a class="pa" href="'+encPath(p.path)+'" target="_blank" rel="noopener" data-tr="插件|打开|'+esc(p.title)+'">打开</a>';
         }
         acts += '<a class="pa dl" href="'+encPath(p.path)+'" download="'+esc(p.name)+'" data-tr="插件|下载|'+esc(p.title)+'">下载 ↓</a>';
-        return '<div class="pitem">'
+        return '<div class="pitem"'+accVars(PALETTE[((base||0)+i) % PALETTE.length])+'>'
           + byline
           + '<h4>'+esc(p.title)+'</h4>'
           + '<div class="pmeta"><span>'+esc((p.ext||'').toUpperCase())+' · '+fmtKB(p.kb)+'</span><span class="pact">'+acts+'</span></div>'
           + '</div>';
       }).join('');
     }
-    $('pgridOwn').innerHTML = items(PL.own, false);
-    $('pgridGuest').innerHTML = items(PL.guest, true);
+    $('pgridOwn').innerHTML = items(PL.own, false, 0);
+    $('pgridGuest').innerHTML = items(PL.guest, true, (PL.own||[]).length);
     $('guestEmpty').style.display = (PL.guest||[]).length ? 'none' : 'block';
 
     // 插件：在线看 + 埋点（浏览 / 打开 / 下载）
@@ -1654,6 +1691,55 @@ window.SITE_DATA = {"updated":"2026-12-04","site":"特摄同人 · 设定屋","c
           track(['_trackEvent', parts[0], parts[1], parts[2] || '']);
         }
       });
+    });
+  })();
+
+  // ---------- 角色卡插件 ----------
+  (function renderChars(){
+    var C = D.chars || {};
+    var arr = C.items || [];
+    var box = $('pgridChars');
+    if(!box) return;
+
+    box.innerHTML = (arr.map(function(p){
+      var ext = (p.ext||'md').toLowerCase();
+      var acts = '';
+      if(ext === 'md' || ext === 'txt'){
+        acts += '<button class="pa" type="button" data-copen="'+esc(p.path)+'" data-name="'+esc(p.name)+'" data-title="'+esc(p.title)+'" data-kb="'+(p.kb||0)+'" data-src="'+esc(p.work||'')+'">在线看</button>';
+      } else if(ext === 'html'){
+        acts += '<a class="pa" href="'+encPath(p.path)+'" target="_blank" rel="noopener" data-tr="插件|打开|'+esc(p.title||'')+'">打开</a>';
+      }
+      acts += '<a class="pa dl" href="'+encPath(p.path)+'" download="'+esc(p.name)+'" data-tr="插件|下载|'+esc(p.title||'')+'">下载 ↓</a>';
+
+      return '<div class="pitem char"'+accVars(workAccent(p.work) || '#FF2E7E')+'>'
+        + '<h4>'+esc(p.title)+'</h4>'
+        + (p.work ? '<span class="pwork">'+esc(p.work)+'</span>' : '')
+        + '<div class="pmeta"><span>'+esc(ext.toUpperCase())+' · '+fmtKB(p.kb)+'</span><span class="pact">'+acts+'</span></div>'
+        + '</div>';
+    }).join(''));
+
+    $('charsEmpty').style.display = arr.length ? 'none' : 'block';
+
+    box.addEventListener('click', function(e){
+      var o = e.target.closest('[data-copen]');
+      if(o){
+        e.preventDefault();
+        track(['_trackEvent','插件','浏览', o.getAttribute('data-title')||'']);
+        openReader({
+          path: o.getAttribute('data-copen'),
+          name: o.getAttribute('data-name'),
+          title: o.getAttribute('data-title'),
+          ext: 'md', tag: 'PLUGIN',
+          kb: parseFloat(o.getAttribute('data-kb')) || 0,
+          src: o.getAttribute('data-src') || ''
+        });
+        return;
+      }
+      var a = e.target.closest('[data-tr]');
+      if(a){
+        var parts = a.getAttribute('data-tr').split('|');
+        track(['_trackEvent', parts[0], parts[1], parts[2] || '']);
+      }
     });
   })();
 
