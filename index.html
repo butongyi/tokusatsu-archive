@@ -749,6 +749,11 @@ body.board-mode .board-page{display:block}
 }
 .cm-replybtn:hover{color:var(--hot)}
 .cm-replybtn svg{width:12px;height:12px}
+.cm-del{
+  display:inline-flex;align-items:center;background:none;border:0;padding:0;
+  color:var(--dim2);font-family:inherit;font-size:11px;cursor:pointer;transition:color .2s;
+}
+.cm-del:hover{color:#E4443E}
 .cm-sub{display:flex;gap:9px;margin:11px 0 0;padding:10px 12px;border-radius:10px;background:#fff5f8}
 .cm-empty{margin:0;padding:22px 0 10px;text-align:center;color:var(--dim2);font-size:12.5px}
 @media (max-width:640px){
@@ -2584,6 +2589,7 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
       +   '</div>'
       +   '<div class="cm-acts">' + likeBtn('reply', r.id, 'cm-like')
       +     (depth ? '' : '<button class="cm-replybtn" type="button" data-reply="' + r.id + '" data-quote="' + esc(r.name || '匿名') + '">' + ICON_REPLY + '回复</button>')
+      +     (!depth && r.uid && String(r.uid) === String(myUid()) ? '<button class="cm-del" type="button" data-delr="' + r.id + '">删除</button>' : '')
       +   '</div>'
       + '</div>';
   }
@@ -2813,6 +2819,8 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
   replyEl.addEventListener('click', function(e){
     var like = e.target.closest ? e.target.closest('[data-like]') : null;
     if(like){ toggleLike(like.getAttribute('data-like'), like.getAttribute('data-id')); return; }
+    var dl = e.target.closest ? e.target.closest('[data-delr]') : null;
+    if(dl){ delReply(dl.getAttribute('data-delr')); return; }
     var rb = e.target.closest ? e.target.closest('[data-reply]') : null;
     if(!rb) return;
     replyTo = rb.getAttribute('data-reply');
@@ -2820,6 +2828,31 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     wallCancel.hidden = false;
     wallText.focus();
   });
+
+  function delReply(id){
+    if(!window.confirm('删除这条回复？')) return;
+    var ids = [Number(id)];
+    var changed = true;
+    while(changed){
+      changed = false;
+      replies.forEach(function(r){
+        if(r.parent && ids.indexOf(Number(r.parent)) > -1 && ids.indexOf(Number(r.id)) < 0){ ids.push(Number(r.id)); changed = true; }
+      });
+    }
+    rest('replies', '?id=in.(' + ids.join(',') + ')', { method: 'DELETE' }).then(function(){
+      replies = replies.filter(function(r){ return ids.indexOf(Number(r.id)) < 0; });
+      likes = likes.filter(function(l){ return !(l.kind === 'reply' && ids.indexOf(Number(l.target_id)) > -1); });
+      if(replyTo && ids.indexOf(Number(replyTo)) > -1) clearReplyTo();
+      if(curTopic) renderTopic();
+      if(curCat) renderTopics();
+      ids.forEach(function(rid){
+        rest('likes', '?kind=eq.reply&target_id=eq.' + rid, { method: 'DELETE' }).catch(function(){});
+      });
+    }).catch(function(err){
+      console.warn(err);
+      alert('删除失败，请重试');
+    });
+  }
 
   function toggleLike(kind, id){
     if(!ready()) return;
