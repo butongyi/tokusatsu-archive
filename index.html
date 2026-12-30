@@ -138,7 +138,7 @@ html[data-theme="light"]{
   --num-bg:rgba(13,17,23,.05);
   --num-line:rgba(13,17,23,.08);
   --dash:rgba(13,17,23,.10);
-  --outline:rgba(13,17,23,.42);
+  --outline:rgba(13,17,23,.5);
   --logo-bg:linear-gradient(145deg,#FFFFFF,#E9EEF4);
   --logo-line:rgba(14,143,168,.45);
   --hex-bg:radial-gradient(circle,rgba(14,143,168,.14),rgba(14,143,168,0) 70%);
@@ -950,6 +950,103 @@ html[data-theme="light"]{
 }
 html[data-theme="light"] .card .sheen{background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.9) 50%,transparent 62%);mix-blend-mode:normal}
 .card:hover .sheen,.card:focus-visible .sheen{transform:translateX(130%);opacity:.28}
+
+/* ================= 圆润化（只改观感，不动结构） ================= */
+:root{
+  --r-lg:24px;--r-md:18px;--r-sm:14px;
+  --soft:0 16px 34px -20px rgba(0,0,0,.78),0 2px 9px -4px rgba(0,0,0,.36);
+  --soft-h:0 26px 48px -22px rgba(0,0,0,.8),0 6px 16px -6px rgba(0,0,0,.4);
+}
+html[data-theme="light"]{
+  --soft:0 16px 30px -20px rgba(24,35,50,.26),0 2px 7px -3px rgba(24,35,50,.09);
+  --soft-h:0 24px 42px -22px rgba(24,35,50,.28),0 6px 14px -5px rgba(24,35,50,.11);
+}
+
+/* 背景从方格纸换成圆点纸 */
+body::before{
+  color:var(--grid);
+  background-image:radial-gradient(currentColor 1.1px,transparent 1.1px);
+  background-size:24px 24px;
+  -webkit-mask-image:radial-gradient(ellipse 86% 66% at 50% 6%,#000 12%,transparent 76%);
+  mask-image:radial-gradient(ellipse 86% 66% at 50% 6%,#000 12%,transparent 76%);
+}
+.hero-hud{opacity:.26}
+
+/* 圆角与柔影 */
+.card{
+  border-radius:var(--r-md);
+  padding:20px 19px 17px;
+  box-shadow:var(--soft);
+}
+.card:hover,.card:focus-visible{transform:translateY(-5px);box-shadow:var(--soft-h)}
+.card::after{left:19px;height:3px;border-radius:99px}
+.card:hover::after,.card:focus-visible::after{width:calc(100% - 38px)}
+.card .glow{border-radius:50%}
+.card .foot{border-top:1px solid var(--line2)}
+
+/* 小标签一律做成胶囊 */
+.idx{border-radius:999px;padding:4px 10px;letter-spacing:.1em}
+.cat-tag .by{border-radius:999px;padding:3px 8px}
+.nums b{border-radius:999px;padding:3px 9px}
+.hero-tag{border-radius:999px;padding:7px 14px}
+
+/* 按钮、筛选项、搜索框 */
+.btn{border-radius:999px;padding:0 22px}
+.btn-primary:hover{transform:translateY(-2px) scale(1.02)}
+.icon-btn{border-radius:50%}
+.logo{border-radius:50%;clip-path:none}
+.chip{border-radius:999px;padding:0 18px}
+.search{border-radius:999px;padding:0 16px;border-color:var(--line)}
+.search:focus-within{box-shadow:0 0 0 4px var(--hint-bg)}
+
+/* 档案面板 / 阅览 / 弹窗 */
+.panel{
+  border-radius:var(--r-lg);
+  border:1px solid var(--panel-line);
+  border-top:3px solid var(--a);
+  box-shadow:0 44px 90px -46px rgba(0,0,0,.92);
+}
+@media(max-width:859px){.panel{border-radius:var(--r-lg) var(--r-lg) 0 0}}
+.close{border-radius:50%}
+.row .rn{border-radius:9px}
+.panel-tip{border-radius:0 0 var(--r-lg) var(--r-lg)}
+.rd-card{
+  border-radius:var(--r-lg);
+  border:1px solid var(--panel-line);
+  border-top:3px solid var(--a,var(--neon));
+  box-shadow:0 44px 90px -46px rgba(0,0,0,.92);
+}
+@media(max-width:859px){.rd-card{border-radius:var(--r-lg) var(--r-lg) 0 0}}
+.rd-head .r-n{border-radius:999px;padding:3px 9px}
+.rd-body blockquote{border-radius:0 14px 14px 0;border-left:3px solid var(--a,var(--neon))}
+.rd-body code,.rd-body pre{border-radius:12px}
+.modal-card{
+  border-radius:var(--r-lg);
+  border:1px solid var(--panel-line);
+  border-top:3px solid var(--neon);
+  box-shadow:0 44px 90px -44px rgba(0,0,0,.92);
+}
+.modal-card .m-tip{border-radius:14px;border-left:0;box-shadow:inset 3px 0 0 var(--hint-line)}
+.toast{border-radius:999px;padding:11px 20px}
+
+/* 插件工坊 */
+.proto{border-radius:var(--r-lg)}
+.proto-badge{border-radius:999px;padding:4px 10px}
+.pitem{border-radius:var(--r-sm)}
+.pitem.pack .dep{border-radius:999px;padding:5px 10px}
+.lane-empty{border-radius:var(--r-sm)}
+.submitbox{border-radius:var(--r-lg);padding:20px 22px}
+.foot-note,.sign{font-size:12px}
+
+/* 一点小动作：hover 轻微歪一下头 */
+.card:hover,.card:focus-visible{transform:translateY(-5px) rotate(-.35deg)}
+@media(prefers-reduced-motion:reduce){.card:hover,.card:focus-visible{transform:translateY(-2px)}}
+/* 细一点的滚动条，别那么硬 */
+.file-list,.rd-body{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.file-list::-webkit-scrollbar,.rd-body::-webkit-scrollbar{width:8px}
+.file-list::-webkit-scrollbar-thumb,.rd-body::-webkit-scrollbar-thumb{
+  background:var(--line2);border-radius:99px;
+}
 </style>
 </head>
 <body>
