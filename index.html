@@ -236,10 +236,7 @@ body::after{
 }
 .brand{display:flex;flex-direction:column;line-height:1.15;gap:2px;min-width:0}
 .brand b{font-size:14px;letter-spacing:.06em;font-weight:700}
-.brand span{font-family:ui-monospace,monospace;font-size:9px;letter-spacing:.22em;color:var(--dim2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top-right{margin-left:auto;display:flex;align-items:center;gap:10px}
-.status{display:flex;align-items:center;gap:6px;font-family:ui-monospace,monospace;font-size:10px;letter-spacing:.12em;color:var(--dim)}
-.status i{width:6px;height:6px;border-radius:50%;background:var(--neon);box-shadow:0 0 10px var(--neon);animation:pulse 2s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
 .icon-btn{
   width:36px;height:36px;display:grid;place-items:center;border-radius:8px;
@@ -280,36 +277,18 @@ html[data-theme="light"] .theme-btn .i-moon{display:block}
   width:34%;aspect-ratio:1;display:grid;place-items:center;
   background:var(--hex-bg);border:1px solid var(--hex-line);
   clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);
-  font-family:serif;font-weight:900;font-size:clamp(22px,4vw,32px);color:var(--hex-ink);
+  color:var(--hex-ink);
 }
-.hero-tag{
-  display:inline-flex;align-items:center;gap:8px;
-  font-family:ui-monospace,monospace;font-size:10px;letter-spacing:.2em;color:var(--dim);
-  padding:6px 12px;border:1px solid var(--line);border-radius:2px;background:var(--surface2);
-}
-.hero-tag .dot{width:5px;height:5px;border-radius:50%;background:var(--hot);box-shadow:0 0 8px var(--hot)}
+.hero-hex svg{width:48%;height:auto;display:block}
 .hero h1{
-  margin:18px 0 0;position:relative;z-index:2;
+  margin:0;position:relative;z-index:2;
   font-size:clamp(38px,8.4vw,84px);font-weight:900;letter-spacing:-.02em;
 }
-.hero h1 .l1{
-  display:block;font-size:.26em;letter-spacing:.18em;font-weight:700;
-  color:var(--dim);margin-bottom:.55em;
-}
-.hero h1 .l1 s{text-decoration:none;color:var(--hot);margin:0 .2em}
 .hero h1 .l2{
   display:block;line-height:1.04;
   color:var(--ink);
 }
 .hero h1 .l2 em{font-style:normal;color:var(--hot)}
-.hero-en{
-  margin:18px 0 0;font-family:ui-monospace,monospace;
-  font-size:clamp(10px,1.6vw,12px);letter-spacing:.34em;color:var(--dim)
-}
-.hero-desc{
-  margin:14px 0 0;max-width:min(34em,100%);color:var(--sub);font-size:14px;line-height:1.85;
-}
-.hero-desc b{color:var(--ink);font-weight:700}
 .hero-stats{display:flex;gap:26px;margin:26px 0 0;flex-wrap:wrap}
 .stat b{display:block;font-family:ui-monospace,monospace;font-size:clamp(22px,3.4vw,30px);font-weight:700;letter-spacing:-.02em;line-height:1}
 .stat span{display:block;margin-top:6px;font-size:10px;letter-spacing:.18em;color:var(--dim2);font-family:ui-monospace,monospace}
@@ -325,34 +304,13 @@ html[data-theme="light"] .theme-btn .i-moon{display:block}
 .btn-primary:hover{transform:translateY(-2px);filter:brightness(1.05)}
 .btn-ghost{background:var(--ghost-bg);border-color:var(--line);color:var(--ink)}
 .btn-ghost:hover{border-color:var(--ghost-line);background:var(--ghost-hover)}
-.hero-side{
-  position:absolute;right:6px;top:clamp(40px,10vw,120px);
-  writing-mode:vertical-rl;font-size:10px;letter-spacing:.42em;
-  color:var(--side);pointer-events:none;font-family:serif;
-}
-/* PC：标题与统计占左边，按钮立到右边，不再全堆在一侧 */
+/* PC：整体居中，按钮排中间，两侧留白对称 */
 @media(min-width:1000px){
-  .hero{
-    display:grid;
-    grid-template-columns:minmax(0,1fr) 260px;
-    grid-template-areas:
-      "tag   cta"
-      "title cta"
-      "en    cta"
-      "stats cta";
-    align-content:start;
-    column-gap:clamp(28px,4vw,64px);
-  }
-  .hero-tag{grid-area:tag;justify-self:start}
-  .hero h1{grid-area:title}
-  .hero-en{grid-area:en}
-  .hero-stats{grid-area:stats;margin:0;align-self:end}
-  .hero-cta{
-    grid-area:cta;margin:0;align-self:center;
-    display:flex;flex-direction:column;align-items:stretch;
-  }
-  .hero-cta .btn{width:100%}
-  .hero-ring{right:-150px;top:-6px;opacity:.85}
+  .hero{text-align:center;padding-top:clamp(56px,7vw,104px)}
+  .hero-stats{justify-content:center}
+  .hero-cta{justify-content:center}
+  .hero-cta .btn{min-width:200px}
+  .hero-ring{right:-88px;top:-26px;opacity:.6}
 }
 
 /* ================= 筛选 ================= */
@@ -732,10 +690,6 @@ button.rt.plain:hover{text-decoration:none;color:inherit}
 .step .n::before{content:counter(s,decimal-leading-zero)}
 .step p{margin:0;font-size:13.5px;line-height:1.8;color:var(--sub)}
 .step p b{color:var(--ink);font-weight:700}
-.modal-card .m-tip{
-  margin:22px 0 0;padding:12px 14px;background:var(--hint-bg);
-  border-left:2px solid var(--hint-line);font-size:12px;line-height:1.8;color:var(--dim);
-}
 .toast{
   position:fixed;left:50%;bottom:28px;transform:translate(-50%,12px);
   padding:11px 18px;border-radius:2px;background:var(--toast-bg);border:1px solid var(--hint-line);
@@ -748,18 +702,12 @@ button.rt.plain:hover{text-decoration:none;color:inherit}
   .topbar{padding:10px 14px;gap:10px;box-shadow:0 6px 18px -14px rgba(0,0,0,.5)}
   .logo{width:28px;height:28px;font-size:13px}
   .brand b{font-size:13px;letter-spacing:.02em}
-  .brand span{display:none}
-  .status{display:none}
   .icon-btn{width:34px;height:34px;border-radius:6px}
   /* Hero：装饰环保留，缩小挪到边缘，避免压住标题 */
   .hero{padding:24px 16px 0}
   .hero-ring{width:148px;right:-52px;top:-6px;opacity:.55}
-  .hero-tag{font-size:9px;padding:5px 9px;letter-spacing:.14em}
-  .hero h1{margin-top:14px;font-size:clamp(30px,10.5vw,46px)}
-  .hero h1 .l1{font-size:.30em;letter-spacing:.1em;margin-bottom:.6em}
+  .hero h1{margin-top:0;font-size:clamp(30px,10.5vw,46px)}
   .hero h1 .l2{line-height:1.06}
-  .hero-en{font-size:9.5px;letter-spacing:.2em;margin-top:14px}
-  .hero-desc{margin-top:12px;font-size:13.5px;line-height:1.8}
   .hero-stats{gap:18px;margin-top:18px}
   .stat b{font-size:24px}
   .stat span{font-size:9px;letter-spacing:.12em}
@@ -803,7 +751,6 @@ button.rt.plain:hover{text-decoration:none;color:inherit}
   .sign .s2{font-size:11.5px}
 }
 @media(max-width:520px){
-  .hero-side{display:none}
   .hero h1{font-size:clamp(28px,11.5vw,40px)}
   .pgrid{grid-template-columns:1fr}
   .panel-act .btn{flex:1 1 100%}
@@ -989,11 +936,9 @@ html[data-theme="light"] .card .sheen{background:linear-gradient(105deg,transpar
 <header class="topbar">
   <div class="logo">特</div>
   <div class="brand">
-    <b>特摄同人 · 设定库</b>
-    <span>TOKUSATSU / SETTING ARCHIVE</span>
+    <b>设定库</b>
   </div>
   <div class="top-right">
-    <div class="status"><i></i>ARCHIVE ONLINE</div>
     <button class="icon-btn" id="btnSound" data-on="0" aria-label="音效开关" title="音效：关">
       <svg class="s-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9.5h3l5-3.5v12l-5-3.5H4z"/><path d="M16 8.5a4.4 4.4 0 0 1 0 7"/><path d="M18.6 5.8a8 8 0 0 1 0 12.4"/></svg>
       <svg class="s-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9.5h3l5-3.5v12l-5-3.5H4z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg>
@@ -1016,14 +961,15 @@ html[data-theme="light"] .card .sheen{background:linear-gradient(105deg,transpar
   <div class="hero-ring" aria-hidden="true">
     <div class="ring-layer r1"></div>
     <div class="ring-layer r2"></div>
-    <div class="hero-hex">特</div>
+    <div class="hero-hex">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 1.6c.5 3.3 1.3 5.4 2.6 6.7 1.3 1.3 3.4 2.1 6.7 2.6v2.2c-3.3.5-5.4 1.3-6.7 2.6-1.3 1.3-2.1 3.4-2.6 6.7h-2.2c-.5-3.3-1.3-5.4-2.6-6.7-1.3-1.3-3.4-2.1-6.7-2.6v-2.2c3.3-.5 5.4-1.3 6.7-2.6C10.5 7 11.3 4.9 11.8 1.6z"/>
+      </svg>
+    </div>
   </div>
-  <div class="hero-tag"><span class="dot"></span>ARCHIVE <span id="upd">—</span></div>
   <h1>
-    <span class="l1">特摄同人<s>／</s>设定存档</span>
     <span class="l2">设定库<em>.</em></span>
   </h1>
-  <p class="hero-en">TOKUSATSU &nbsp;/&nbsp; SETTING &nbsp;ARCHIVE</p>
   <div class="hero-stats">
     <div class="stat"><b id="sWorks">—</b><span>部作品</span></div>
     <div class="stat"><b id="sFiles">—</b><span>份设定</span></div>
@@ -1043,7 +989,6 @@ html[data-theme="light"] .card .sheen{background:linear-gradient(105deg,transpar
       复制本站链接
     </button>
   </div>
-  <div class="hero-side">トクサツ セッテイ アーカイブ</div>
 </section>
 
 <div class="toolbar">
@@ -1056,15 +1001,14 @@ html[data-theme="light"] .card .sheen{background:linear-gradient(105deg,transpar
 
 <div class="grid-wrap">
   <div class="grid" id="grid"></div>
-  <div class="empty" id="empty" style="display:none">NO DATA MATCHED</div>
+  <div class="empty" id="empty" style="display:none">没有找到作品</div>
 </div>
 
 <section class="workshop" id="workshop">
   <div class="ws-head">
     <h2>插件工坊</h2>
-    <p class="ws-en">PLUGIN WORKSHOP</p>
   </div>
-  <p class="ws-desc">插件走<b>「通道协议」</b>，后续加载的插件<b>优先级高于基础设定</b>，冲突时会以插件为准。<br>注意：带<b>「扩展包」</b>标记的投稿不能单独使用，必须<b>叠加在对应作品的基础设定上</b>。</p>
+  <p class="ws-desc">插件要先装<b>「通道协议」</b>才能用，装了它插件优先级高于基础设定。带<b>「扩展包」</b>的投稿要配合作品基础设定一起发。</p>
 
   <div class="proto" id="proto"></div>
 
@@ -1092,7 +1036,6 @@ html[data-theme="light"] .card .sheen{background:linear-gradient(105deg,transpar
     <div class="lane-head">
       <span class="dot" style="background:var(--hot)"></span>
       <h3>角色卡插件</h3>
-      <span>CHARACTER</span>
     </div>
     <p class="lane-note">角色卡插件同样走「通道协议」。</p>
     <div class="pgrid" id="pgridChars"></div>
@@ -1108,8 +1051,8 @@ html[data-theme="light"] .card .sheen{background:linear-gradient(105deg,transpar
 
 <footer class="foot">
   <div class="foot-note">
-    <b>本站为个人特摄二创设定存档。</b>设定文件由作者整理，供同好在 AI 文游中使用，请勿商用、勿二次倒卖。群友投稿的插件版权归投稿人所有。
-    <span class="tiny" id="footMeta">REV. —</span>
+    <b>个人二创设定存档。</b>请勿商用、勿转卖。
+    <span class="tiny" id="footMeta">—</span>
   </div>
   <div class="foot-act">
     <button class="btn btn-ghost" id="btnShare2">复制链接</button>
@@ -1166,7 +1109,6 @@ html[data-theme="light"] .card .sheen{background:linear-gradient(105deg,transpar
   <div class="modal-card">
     <button class="close" id="btnModalClose" aria-label="关闭" style="position:absolute;right:16px;top:16px">×</button>
     <h2>怎么用</h2>
-    <p class="m-en">HOW TO USE</p>
     <div class="steps">
       <div class="step"><span class="n"></span><p><b>选作品，点「打包下载」。</b>拿到 zip。</p></div>
       <div class="step"><span class="n"></span><p><b>手机上解压。</b>安卓用文件管理器点一下；iPhone 用「文件」App 长按 → 解压缩。</p></div>
@@ -1388,7 +1330,6 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
   chargeUpdate();
 
   // ---------- 顶部数据 ----------
-  if(D.updated) $('upd').textContent = 'REV ' + String(D.updated).replace(/-/g,'.');
   function countUp(el, to){
     if(!el) return;
     var quiet = false;
@@ -1406,7 +1347,7 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
   countUp($('sWorks'), (D.stats && D.stats.works) || series.length);
   countUp($('sFiles'), (D.stats && D.stats.files) || 0);
   countUp($('sPlugin'), (D.stats && D.stats.plugins) || 0);
-  $('footMeta').textContent = 'REV ' + (D.updated||'—') + ' ／ ' + series.length + ' WORKS ／ ' + ((D.stats&&D.stats.files)||0) + ' FILES';
+  $('footMeta').textContent = '更新 ' + (D.updated||'—') + ' · ' + series.length + ' 部作品 · ' + ((D.stats&&D.stats.files)||0) + ' 份设定';
 
   // ---------- 分类 ----------
   var cats = [{id:'all',name:'全部',en:'ALL'}].concat(D.categories||[]);
