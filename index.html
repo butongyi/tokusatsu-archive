@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F3F5F8">
-<title>特摄同人 · 设定屋</title>
+<title>特摄同人 · 设定库</title>
 <meta name="description" content="特摄同人设定文档存档站 · 选作品，一键打包下载，直接丢给 AI 就能开局。">
 <link rel="preconnect" href="https://miaoda.feishu.cn">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
@@ -299,9 +299,9 @@ html[data-theme="light"] .theme-btn .i-moon{display:block}
 .hero h1 .l1 s{text-decoration:none;color:var(--hot);margin:0 .2em}
 .hero h1 .l2{
   display:block;line-height:1.04;
-  color:transparent;-webkit-text-stroke:1.6px var(--outline);
+  color:var(--ink);
 }
-.hero h1 .l2 em{font-style:normal;-webkit-text-stroke:0;color:var(--hot)}
+.hero h1 .l2 em{font-style:normal;color:var(--hot)}
 .hero-en{
   margin:18px 0 0;font-family:ui-monospace,monospace;
   font-size:clamp(10px,1.6vw,12px);letter-spacing:.34em;color:var(--dim)
@@ -329,6 +329,30 @@ html[data-theme="light"] .theme-btn .i-moon{display:block}
   position:absolute;right:6px;top:clamp(40px,10vw,120px);
   writing-mode:vertical-rl;font-size:10px;letter-spacing:.42em;
   color:var(--side);pointer-events:none;font-family:serif;
+}
+/* PC：标题与统计占左边，按钮立到右边，不再全堆在一侧 */
+@media(min-width:1000px){
+  .hero{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 260px;
+    grid-template-areas:
+      "tag   cta"
+      "title cta"
+      "en    cta"
+      "stats cta";
+    align-content:start;
+    column-gap:clamp(28px,4vw,64px);
+  }
+  .hero-tag{grid-area:tag;justify-self:start}
+  .hero h1{grid-area:title}
+  .hero-en{grid-area:en}
+  .hero-stats{grid-area:stats;margin:0;align-self:end}
+  .hero-cta{
+    grid-area:cta;margin:0;align-self:center;
+    display:flex;flex-direction:column;align-items:stretch;
+  }
+  .hero-cta .btn{width:100%}
+  .hero-ring{right:-150px;top:-6px;opacity:.85}
 }
 
 /* ================= 筛选 ================= */
@@ -965,7 +989,7 @@ html[data-theme="light"] .card .sheen{background:linear-gradient(105deg,transpar
 <header class="topbar">
   <div class="logo">特</div>
   <div class="brand">
-    <b>特摄同人 · 设定屋</b>
+    <b>特摄同人 · 设定库</b>
     <span>TOKUSATSU / SETTING ARCHIVE</span>
   </div>
   <div class="top-right">
@@ -997,10 +1021,9 @@ html[data-theme="light"] .card .sheen{background:linear-gradient(105deg,transpar
   <div class="hero-tag"><span class="dot"></span>ARCHIVE <span id="upd">—</span></div>
   <h1>
     <span class="l1">特摄同人<s>／</s>设定存档</span>
-    <span class="l2">设定屋<em>.</em></span>
+    <span class="l2">设定库<em>.</em></span>
   </h1>
   <p class="hero-en">TOKUSATSU &nbsp;/&nbsp; SETTING &nbsp;ARCHIVE</p>
-  <p class="hero-desc">这里是「不同意🍎🍏」的设定屋，欢迎光临~</p>
   <div class="hero-stats">
     <div class="stat"><b id="sWorks">—</b><span>部作品</span></div>
     <div class="stat"><b id="sFiles">—</b><span>份设定</span></div>
@@ -1142,15 +1165,14 @@ html[data-theme="light"] .card .sheen{background:linear-gradient(105deg,transpar
 <div id="modal">
   <div class="modal-card">
     <button class="close" id="btnModalClose" aria-label="关闭" style="position:absolute;right:16px;top:16px">×</button>
-    <h2>三步开始</h2>
+    <h2>怎么用</h2>
     <p class="m-en">HOW TO USE</p>
     <div class="steps">
-      <div class="step"><span class="n"></span><p><b>选作品，点「打包下载」。</b>拿到一个 zip，里面就是这个作品的整套设定文件。</p></div>
-      <div class="step"><span class="n"></span><p><b>手机上解压。</b>安卓用自带文件管理器点一下；iPhone 用「文件」App 长按压缩包 → 解压缩。</p></div>
-      <div class="step"><span class="n"></span><p><b>喂给 AI。</b>先把 <b>编号 00 运行核心</b>整份贴进去（或把文件都上传给 AI），再按 01、02… 顺序加载。00 决定了开局怎么走，别跳过。</p></div>
-      <div class="step"><span class="n"></span><p><b>要加插件？</b>先加载《特摄二创插件通道协议》，再把插件内容贴进去。有它，AI 才会把插件当回事并覆盖原设定。</p></div>
+      <div class="step"><span class="n"></span><p><b>选作品，点「打包下载」。</b>拿到 zip。</p></div>
+      <div class="step"><span class="n"></span><p><b>手机上解压。</b>安卓用文件管理器点一下；iPhone 用「文件」App 长按 → 解压缩。</p></div>
+      <div class="step"><span class="n"></span><p><b>喂给 AI。</b>先贴编号 00，再按 01、02… 顺序贴。</p></div>
+      <div class="step"><span class="n"></span><p><b>加插件。</b>先贴《特摄二创插件通道协议》，再贴插件内容。</p></div>
     </div>
-    <div class="m-tip">文件多为纯文本 txt / md，手机也能直接看。设定里全大写的英文规则是给 AI 的硬红线，不用管，别删。</div>
   </div>
 </div>
 
