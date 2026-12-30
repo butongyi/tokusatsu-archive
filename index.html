@@ -681,6 +681,12 @@ body.board-mode .board-page{display:block}
 .tp-like:hover,.cm-like:hover{border-color:var(--hot);color:var(--hot)}
 .tp-like.on,.cm-like.on{border-color:var(--hot);color:var(--hot);background:#fff5f8}
 .tp-like svg,.cm-like svg{width:13px;height:13px}
+.tp-del{
+  display:inline-flex;align-items:center;height:30px;padding:0 12px;margin-left:auto;border-radius:99px;
+  background:none;border:1px solid var(--line);color:var(--dim2);font-family:inherit;font-size:12px;
+  cursor:pointer;transition:.18s;
+}
+.tp-del:hover{border-color:#E4443E;color:#E4443E}
 .cm-like{height:24px;padding:0 9px;font-size:11px;margin-left:auto}
 .bp-tabs{display:flex;gap:16px;padding:14px 0 6px;border-bottom:1px solid var(--line)}
 .bp-tabs button{
@@ -1472,6 +1478,7 @@ html[data-theme="light"] .card .sheen{background:linear-gradient(105deg,transpar
         <p class="tp-body" id="topicBody"></p>
         <div class="tp-acts">
           <button class="tp-like" id="tpLike" type="button"></button>
+          <button class="tp-del" id="tpDel" type="button" hidden>删除</button>
         </div>
       </div>
       <div class="bp-tabs" id="replyTabs">
@@ -2387,7 +2394,7 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
 (function(){
   /* ====== 留言后台配置：把 Supabase 的两个值填进来就生效 ====== */
   var SB_URL = 'https://ytblwduqtfiegvqvhdky.supabase.co';
-  var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl0Ymx3ZHVxdGZpZWd2cXZoZGt5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2MzQ4MzEsImV4cCI6MjExNDIxMDgzMX0.0D_nrt1Y11mrtoYLZAnQsqjwBIKbaxPFHOiX_5yd1VY';
+  var SB_KEY = 'sb_publishable_cWWmG74S0qtk9VjYLJilwQ_4NLZ3raQ';
   /* ========================================================= */
 
   var works = (window.SITE_DATA && window.SITE_DATA.series) || [];
@@ -2446,6 +2453,7 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
   var tpMeta = document.getElementById('topicMeta');
   var tpBody = document.getElementById('topicBody');
   var tpLike = document.getElementById('tpLike');
+  var tpDel = document.getElementById('tpDel');
   var replyTabs = document.getElementById('replyTabs');
   var replyEl = document.getElementById('replyList');
   var wallText = document.getElementById('wallText');
@@ -2588,6 +2596,7 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     var tOn = likedByMe('topic', curTopic.id), tN = likeCount('topic', curTopic.id);
     tpLike.innerHTML = ICON_LIKE + (tN || '');
     tpLike.classList.toggle('on', tOn);
+    tpDel.hidden = !(curTopic.uid && String(curTopic.uid) === String(myUid()));
     var all = repliesOf(curTopic.id);
     _byId = {}; all.forEach(function(r){ _byId[r.id] = r; });
     var top = all.filter(function(r){ return !r.parent || !_byId[r.parent]; });
@@ -2771,6 +2780,34 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
   tpLike.addEventListener('click', function(){
     if(!curTopic) return;
     toggleLike('topic', curTopic.id);
+  });
+
+  tpDel.addEventListener('click', function(){
+    if(!curTopic) return;
+    if(!window.confirm('删除这个帖子？')) return;
+    var id = curTopic.id;
+    var rids = repliesOf(id).map(function(r){ return r.id; });
+    tpDel.disabled = true;
+    rest('topics', '?id=eq.' + encodeURIComponent(id), { method: 'DELETE' }).then(function(){
+      topics = topics.filter(function(t){ return String(t.id) !== String(id); });
+      replies = replies.filter(function(r){ return String(r.topic_id) !== String(id); });
+      likes = likes.filter(function(l){
+        if(l.kind === 'topic' && String(l.target_id) === String(id)) return false;
+        if(l.kind === 'reply' && rids.indexOf(Number(l.target_id)) > -1) return false;
+        return true;
+      });
+      tpDel.disabled = false;
+      backToTopics();
+      rest('likes', '?kind=eq.topic&target_id=eq.' + encodeURIComponent(id), { method: 'DELETE' }).catch(function(){});
+      rids.forEach(function(rid){
+        rest('likes', '?kind=eq.reply&target_id=eq.' + encodeURIComponent(rid), { method: 'DELETE' }).catch(function(){});
+      });
+      if(window.TK_BOARD) window.TK_BOARD.refresh();
+    }).catch(function(err){
+      tpDel.disabled = false;
+      console.warn(err);
+      alert('删除失败，请重试');
+    });
   });
 
   replyEl.addEventListener('click', function(e){
