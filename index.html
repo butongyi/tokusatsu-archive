@@ -927,8 +927,7 @@ html[data-theme="light"] .card .sheen{background:linear-gradient(105deg,transpar
 
 <div id="boot">
   <div class="boot-ring"></div>
-  <div class="boot-line" id="bootLine">STANDING BY</div>
-  <div class="boot-sub">TOKUSATSU / SETTING ARCHIVE</div>
+  <div class="boot-line" id="bootLine">待机中</div>
   <div class="boot-bar"><i></i></div>
 </div>
 <div class="boot-flash" id="flash"></div>
@@ -1841,7 +1840,7 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     $('boot').classList.add('hide');
   } else {
     setTimeout(function(){
-      $('bootLine').textContent = 'HENSHIN';
+      $('bootLine').textContent = '变身';
       $('flash').classList.add('on');
       $('bootLine').style.color = 'var(--hot)';
       sfx('henshin');
