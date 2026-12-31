@@ -1123,6 +1123,7 @@ button.rt.plain:hover{text-decoration:none;color:inherit}
 .me-list-head{display:flex;align-items:center;gap:6px;margin:24px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--dim2)}
 .me-list-head span{margin-left:auto;font-family:ui-monospace,monospace;font-size:11px}
 .me-list{display:grid;margin-top:4px}
+.me-list-head[hidden],.me-list[hidden]{display:none!important}
 /* 细滚动条 */
 @supports (-moz-appearance:none){html{scrollbar-width:thin;scrollbar-color:rgba(120,132,150,.38) transparent}}
 ::-webkit-scrollbar{width:9px;height:9px}
@@ -1637,10 +1638,10 @@ html[data-theme="light"] .card .sheen{background:linear-gradient(105deg,transpar
       <button class="me-reset" id="meReset" type="button">清除本地记录</button>
     </div>
     <p class="me-note">本站没有账号，身份只存在这台设备上。清除后，之前发过的帖子和回复就不再属于你。</p>
-    <div class="me-list-head">回复我的<span id="meRepCount">0</span></div>
-    <div class="me-list" id="meRepList"></div>
-    <div class="me-list-head">我发过的帖子<span id="meCount">0</span></div>
-    <div class="me-list" id="meList"></div>
+    <div class="me-list-head" id="meRepHead" hidden>回复我的<span id="meRepCount">0</span></div>
+    <div class="me-list" id="meRepList" hidden></div>
+    <div class="me-list-head" id="mePostHead" hidden>我发过的帖子<span id="meCount">0</span></div>
+    <div class="me-list" id="meList" hidden></div>
   </div>
 </div>
 
@@ -2533,7 +2534,7 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
       +   '</div>'
       +   '<div class="cm-acts">' + likeBtn('reply', r.id, 'cm-like')
       +     (depth ? '' : '<button class="cm-replybtn" type="button" data-reply="' + r.id + '" data-quote="' + esc(r.name || '匿名') + '">' + ICON_REPLY + '回复</button>')
-      +     (!depth && r.uid && String(r.uid) === String(myUid()) ? '<button class="cm-del" type="button" data-delr="' + r.id + '">删除</button>' : '')
+      +     (!depth && isMine(r) ? '<button class="cm-del" type="button" data-delr="' + r.id + '">删除</button>' : '')
       +   '</div>'
       + '</div>';
   }
@@ -2713,11 +2714,12 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
       .sort(function(a, b){ return new Date(b.created_at) - new Date(a.created_at); });
     var rcnt = document.getElementById('meRepCount');
     if(rcnt) rcnt.textContent = myRep.length;
+    var rhead = document.getElementById('meRepHead');
+    if(rhead) rhead.hidden = !myRep.length;
     var rbox = document.getElementById('meRepList');
     if(rbox){
-      if(!myRep.length){
-        rbox.innerHTML = '<p class="me-empty2">还没有人回复你。</p>';
-      } else {
+      rbox.hidden = !myRep.length;
+      if(myRep.length){
         rbox.innerHTML = myRep.slice(0, 20).map(function(r){
           var t = topics.filter(function(x){ return String(x.id) === String(r.topic_id); })[0];
           return '<button type="button" data-gor="' + r.id + '"><b>' + esc(r.name || '匿名') + '：' + esc(r.body) + '</b>'
@@ -2736,9 +2738,12 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     if(bio) bio.textContent = window.tkBio() || (ts.length || rs.length ? ('发帖 ' + ts.length + ' · 回复 ' + rs.length) : '还没有发言');
     var cnt = document.getElementById('meCount');
     if(cnt) cnt.textContent = ts.length;
+    var phead = document.getElementById('mePostHead');
+    if(phead) phead.hidden = !ts.length;
     var box = document.getElementById('meList');
     if(!box) return;
-    if(!ts.length){ box.innerHTML = '<p class="me-empty2">还没发过帖子。</p>'; return; }
+    box.hidden = !ts.length;
+    if(!ts.length){ box.innerHTML = ''; return; }
     box.innerHTML = ts.sort(function(a, b){ return new Date(b.created_at) - new Date(a.created_at); }).map(function(t){
       return '<button type="button" data-go="' + t.id + '"><b>' + esc(t.title) + '</b>'
         + '<i>' + esc(t.cat) + ' · ' + fmtTime(t.created_at) + ' · ' + repliesOf(t.id).length + ' 回复</i></button>';
@@ -2977,13 +2982,16 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     toggleLike('topic', curTopic.id);
   });
 
+  function isMine(row){ return !!(row && row.uid && String(row.uid) === String(myUid())); }
+
   tpDel.addEventListener('click', function(){
     if(!curTopic) return;
+    if(!isMine(curTopic)){ alert('只能删除自己发的帖子'); return; }
     if(!window.confirm('删除这个帖子？')) return;
     var id = curTopic.id;
     var rids = repliesOf(id).map(function(r){ return r.id; });
     tpDel.disabled = true;
-    rest('topics', '?id=eq.' + encodeURIComponent(id), { method: 'DELETE' }).then(function(){
+    rest('topics', '?id=eq.' + encodeURIComponent(id) + '&uid=eq.' + encodeURIComponent(myUid()), { method: 'DELETE' }).then(function(){
       topics = topics.filter(function(t){ return String(t.id) !== String(id); });
       replies = replies.filter(function(r){ return String(r.topic_id) !== String(id); });
       likes = likes.filter(function(l){
@@ -3019,6 +3027,8 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
   });
 
   function delReply(id){
+    var me = replies.filter(function(r){ return String(r.id) === String(id); })[0];
+    if(!isMine(me)){ alert('只能删除自己发的回复'); return; }
     if(!window.confirm('删除这条回复？')) return;
     var ids = [Number(id)];
     var changed = true;
@@ -3028,13 +3038,16 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
         if(r.parent && ids.indexOf(Number(r.parent)) > -1 && ids.indexOf(Number(r.id)) < 0){ ids.push(Number(r.id)); changed = true; }
       });
     }
-    rest('replies', '?id=in.(' + ids.join(',') + ')', { method: 'DELETE' }).then(function(){
-      replies = replies.filter(function(r){ return ids.indexOf(Number(r.id)) < 0; });
-      likes = likes.filter(function(l){ return !(l.kind === 'reply' && ids.indexOf(Number(l.target_id)) > -1); });
-      if(replyTo && ids.indexOf(Number(replyTo)) > -1) clearReplyTo();
+    var mineIds = ids.filter(function(rid){
+      return replies.some(function(r){ return Number(r.id) === Number(rid) && isMine(r); });
+    });
+    rest('replies', '?id=in.(' + mineIds.join(',') + ')&uid=eq.' + encodeURIComponent(myUid()), { method: 'DELETE' }).then(function(){
+      replies = replies.filter(function(r){ return mineIds.indexOf(Number(r.id)) < 0; });
+      likes = likes.filter(function(l){ return !(l.kind === 'reply' && mineIds.indexOf(Number(l.target_id)) > -1); });
+      if(replyTo && mineIds.indexOf(Number(replyTo)) > -1) clearReplyTo();
       if(curTopic) renderTopic();
       if(curCat) renderTopics();
-      ids.forEach(function(rid){
+      mineIds.forEach(function(rid){
         rest('likes', '?kind=eq.reply&target_id=eq.' + rid, { method: 'DELETE' }).catch(function(){});
       });
     }).catch(function(err){
