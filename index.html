@@ -2687,10 +2687,10 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
       replies = DEMO.filter(function(d){ return d.reply; }).map(function(d, i){ return {id: i + 1, topic_id: 1, name: '不同意🍎🍏', body: d.reply, lord: true, created_at: d.reply_at}; });
       likes = [];
       renderCats();
-      return;
+      return Promise.resolve();
     }
-    if(!ready()){ renderCats(); return; }
-    Promise.all([
+    if(!ready()){ renderCats(); return Promise.resolve(); }
+    return Promise.all([
       rest('topics', '?select=id,cat,title,body,name,uid,av,bio,created_at,bumped_at&order=bumped_at.desc&limit=500'),
       rest('replies', '?select=id,topic_id,parent,body,name,uid,av,bio,lord,created_at&order=created_at.asc&limit=2000'),
       rest('likes', '?select=kind,target_id,uid&limit=5000')
@@ -2814,9 +2814,8 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     }
   };
 
-  if(location.hash === '#board'){
-    showBoard(true, true);
-    if(history.replaceState) history.replaceState({ v: 'cats' }, '', '#board');
+  if(!history.state && location.hash === '#board'){
+    document.body.classList.add('board-mode');
   }
 
   modsEl.addEventListener('click', function(e){
@@ -2969,10 +2968,16 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
   });
 
   renderCats();
-  load();
-  if(location.hash === '#board'){
-    document.body.classList.add('board-mode');
-  }
+  var bootState = history.state;
+  load().then(function(){
+    if(bootState && bootState.v){
+      showBoard(true, true);
+      applyState(bootState);
+    } else if(location.hash === '#board'){
+      showBoard(true, true);
+      if(history.replaceState) history.replaceState({ v: 'cats' }, '', '#board');
+    }
+  }).catch(function(err){ console.warn(err); });
 })();
 </script>
 </body>
