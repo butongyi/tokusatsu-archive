@@ -744,9 +744,11 @@ body.board-mode .board-page{display:block}
   .bp-cats{padding:16px 16px 44px;grid-template-columns:1fr;gap:8px}
   .bp-cat{padding:14px 14px 13px;border-radius:12px;gap:11px}
   .bp-cat b{font-size:16px}
-  .bp-wall{padding:0 16px 30px}
+  .bp-wall{padding:0 16px 100px}
   .bp-wall-head{padding:10px 0}
-  .bp-wall-form{gap:8px;padding:8px 0 10px;align-items:flex-end}
+  .bp-wall-form{position:fixed;left:0;right:0;bottom:0;z-index:40;gap:8px;align-items:flex-end;
+    padding:8px 16px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);
+    background:var(--bg);box-shadow:0 -8px 20px rgba(20,24,35,.06)}
   .bp-wall-form select{flex:1 1 100%;max-width:100%}
   .bp-wall-form textarea{flex:1 1 auto;min-height:36px;max-height:96px;padding:7px 10px}
   .bp-wall-form #wallSend{flex:0 0 auto;height:36px;padding:0 16px;font-size:12.5px}
