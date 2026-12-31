@@ -241,7 +241,11 @@ body::after{
 .icon-btn{
   width:36px;height:36px;display:grid;place-items:center;border-radius:8px;
   background:var(--surface);border:1px solid var(--line);color:var(--ink);
-  cursor:pointer;transition:.2s;flex:0 0 auto;
+  cursor:pointer;transition:.2s;flex:0 0 auto;position:relative;
+}
+.icon-btn.has-dot::after{
+  content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;
+  background:#FF3B5C;box-shadow:0 0 0 2px var(--bg);
 }
 .icon-btn:hover{background:var(--chip-on-bg);border-color:var(--chip-on-line);color:var(--neon)}
 .theme-btn .i-sun,.theme-btn .i-moon{display:none}
@@ -2285,6 +2289,7 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     $('me').classList.add('open');
     if(window.TK_BOARD) window.TK_BOARD.me();
     paintNotify();
+    if(window.tkMarkSeen) window.tkMarkSeen();
     if(!noHist && window.TK_NAV) window.TK_NAV.push({ v: 'me' });
   }
   function closeMe(noHist){
@@ -2754,6 +2759,7 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
       likes = res[2] || [];
       renderCats(); renderMe();
       pollFirst = false;
+      paintDot();
       if(curCat){ renderTopics(); if(curTopic) renderTopic(); }
     }).catch(function(e){ renderCats(); console.warn(e); });
   }
@@ -3057,6 +3063,35 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     if(window.tkToast) window.tkToast(text, 6000);
   }
 
+  function touchedMe(r){
+    if(String(r.uid) === String(myUid())) return false;
+    var t = topics.filter(function(x){ return String(x.id) === String(r.topic_id); })[0];
+    if(t && String(t.uid) === String(myUid())) return true;
+    if(r.parent){
+      var p = replies.filter(function(x){ return String(x.id) === String(r.parent); })[0];
+      if(p && String(p.uid) === String(myUid())) return true;
+    }
+    return false;
+  }
+
+  function unseenCount(){
+    var seen = 0;
+    try { seen = Number(localStorage.getItem('tk.seenR') || 0) || 0; } catch(e){}
+    return replies.filter(function(r){ return touchedMe(r) && Number(r.id) > seen; }).length;
+  }
+
+  function paintDot(){
+    var b = document.getElementById('btnMe');
+    if(!b) return;
+    b.classList.toggle('has-dot', unseenCount() > 0);
+  }
+
+  window.tkPaintDot = paintDot;
+  window.tkMarkSeen = function(){
+    try { localStorage.setItem('tk.seenR', String(maxId(replies))); } catch(e){}
+    paintDot();
+  };
+
   var pollFirst = true;
   function maxId(arr){
     var m = 0;
@@ -3088,6 +3123,7 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
         if(curCat) renderTopics();
         if(curTopic) renderTopic();
       }
+      paintDot();
     }).catch(function(){});
   }
 
