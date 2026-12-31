@@ -1489,7 +1489,7 @@ html[data-theme="light"] .card .sheen{background:linear-gradient(105deg,transpar
   <div class="bp-head">
     <button class="bp-back" id="boardBack" type="button">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
-      返回设定库
+      <span id="boardBackTxt">返回设定库</span>
     </button>
     <h2>玩家交流</h2>
     <input id="wallNick" type="hidden">
@@ -1498,10 +1498,6 @@ html[data-theme="light"] .card .sheen{background:linear-gradient(105deg,transpar
 
   <div class="bp-wall" id="boardWall" hidden>
     <div class="bp-wall-head">
-      <button class="bp-back" id="wallBack" type="button">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
-        返回
-      </button>
       <h2 id="wallTitle">—</h2>
       <button class="bp-newbtn" id="btnNew" type="button">+ 发新帖</button>
     </div>
@@ -2569,6 +2565,11 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     wallTip.textContent = '';
   }
 
+  function paintBoardBack(){
+    var el = document.getElementById('boardBackTxt'); if(!el) return;
+    var inCat = wallEl && !wallEl.hidden;
+    el.textContent = inCat ? '返回板块' : '返回设定库';
+  }
   function openCat(catId, noHist){
     curCat = catId;
     var cat = CATS.filter(function(c){ return c.id === catId; })[0];
@@ -2579,6 +2580,7 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     renderTopics();
     modsEl.hidden = true;
     wallEl.hidden = false;
+    paintBoardBack();
     window.scrollTo(0, 0);
     if(!noHist) pushView({ v: 'topics', cat: catId });
   }
@@ -2613,6 +2615,7 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     newPane.hidden = true;
     modsEl.hidden = false;
     renderCats();
+    paintBoardBack();
     window.scrollTo(0, 0);
   }
 
@@ -2833,7 +2836,8 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
   document.getElementById('boardBack').addEventListener('click', function(){
     if(history.state && history.state.v){ history.back(); } else { showBoard(false); }
   });
-  document.getElementById('wallBack').addEventListener('click', function(){
+  var wallBackBtn = document.getElementById('wallBack');
+  if(wallBackBtn) wallBackBtn.addEventListener('click', function(){
     if(history.state && history.state.v){ history.back(); }
     else if(curTopic){ backToTopics(); } else { backToCats(); }
   });
@@ -3142,13 +3146,12 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
   window.addEventListener('focus', paintNotify);
   var nb = document.getElementById('meNotify');
   if(nb) nb.addEventListener('click', function(){
-    var on = nSaved();
-    if(on){
-      try { localStorage.setItem('tk.notify', '0'); } catch(e){}
+    try { localStorage.setItem('tk.notify', '1'); } catch(e){}
+    if(notifyGranted()){
+      try { localStorage.setItem('tk.notify', nSaved() ? '0' : '1'); } catch(e){}
       paintNotify();
       return;
     }
-    try { localStorage.setItem('tk.notify', '1'); } catch(e){}
     if('Notification' in window && Notification.permission === 'default'){
       try { Notification.requestPermission().then(function(){ paintNotify(); }).catch(function(){ paintNotify(); }); } catch(e){ paintNotify(); }
     } else {
