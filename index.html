@@ -736,7 +736,7 @@ body.board-mode .board-page{display:block}
 .cm-sub2 .cm-line{display:block;font-size:13px;line-height:1.75;color:#2b3242;word-break:break-word}
 .cm-sub2 .cm-line em{font-style:normal;color:#5B6B8C;font-weight:600;margin-right:6px}
 .cm-sub2 .cm-line span{min-width:0;word-break:break-word}
-.cm-sub2 .cm-line .cm-line-del{float:right;margin-left:10px;font-size:11px}
+.cm-sub2 .cm-line .cm-line-del{display:block;margin:6px 2px 0 auto;padding:2px 0;font-size:11px;line-height:1.4;color:var(--dim2)}
 .cm-sub2 .cm-line .cm-line-del:hover{color:#E4443E}
 .tp-main .tp-body{margin:2px 0 0;font-size:13.5px;line-height:1.85;color:#2b3242;white-space:pre-wrap;word-break:break-word}
 @media (max-width:640px){
@@ -800,6 +800,14 @@ body.board-mode .board-page{display:block}
   color:var(--dim2);font-family:inherit;font-size:11px;cursor:pointer;transition:color .2s;
 }
 .cm-del:hover{color:#E4443E}
+#tkConfirm{position:fixed;inset:0;z-index:120;background:rgba(22,26,38,.38);display:flex;align-items:center;justify-content:center;padding:26px}
+#tkConfirm[hidden]{display:none!important}
+#tkConfirm .tkc-card{width:100%;max-width:300px;background:#fff;border-radius:18px;padding:22px 18px 14px;box-shadow:0 14px 44px rgba(0,0,0,.2);text-align:center}
+#tkConfirm .tkc-msg{margin:0 0 18px;font-size:14.5px;line-height:1.6;color:#2b3242}
+#tkConfirm .tkc-row{display:flex;gap:10px}
+#tkConfirm .tkc-row button{flex:1;height:42px;border:0;border-radius:13px;font-family:inherit;font-size:14.5px;cursor:pointer}
+#tkConfirm .tkc-no{background:#f2f4f9;color:#5B6B8C}
+#tkConfirm .tkc-yes{background:#E4443E;color:#fff}
 .cm-sub{display:flex;gap:9px;margin:11px 0 0;padding:10px 12px;border-radius:10px;background:#fff5f8}
 .cm-empty{margin:0;padding:22px 0 10px;text-align:center;color:var(--dim2);font-size:12.5px}
 @media (max-width:640px){
@@ -3057,10 +3065,28 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     return !!(row.uid && String(row.uid) === String(myUid()));
   }
 
-  tpDel.addEventListener('click', function(){
+  function confirmBox(msg){
+    return new Promise(function(res){
+      var w = document.getElementById('tkConfirm');
+      document.getElementById('tkcMsg').textContent = msg;
+      var yes = document.getElementById('tkcYes');
+      var no = document.getElementById('tkcNo');
+      function done(v){
+        w.hidden = true;
+        yes.onclick = null; no.onclick = null; w.onclick = null;
+        res(v);
+      }
+      yes.onclick = function(){ done(true); };
+      no.onclick = function(){ done(false); };
+      w.onclick = function(e){ if(e.target === w) done(false); };
+      w.hidden = false;
+    });
+  }
+
+  tpDel.addEventListener('click', async function(){
     if(!curTopic) return;
     if(!isMine(curTopic)){ alert('只能删除自己发的帖子'); return; }
-    if(!window.confirm('删除这个帖子？')) return;
+    if(!(await confirmBox('删除这个帖子？'))) return;
     var id = curTopic.id;
     var rids = repliesOf(id).map(function(r){ return r.id; });
     tpDel.disabled = true;
@@ -3099,10 +3125,10 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     wallText.focus();
   });
 
-  function delReply(id){
+  async function delReply(id){
     var me = replies.filter(function(r){ return String(r.id) === String(id); })[0];
     if(!isMine(me)){ alert('只能删除自己发的回复'); return; }
-    if(!window.confirm('删除这条回复？')) return;
+    if(!(await confirmBox('删除这条回复？'))) return;
     var ids = [Number(id)];
     var changed = true;
     while(changed){
@@ -3350,5 +3376,6 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
   }).catch(function(err){ console.warn(err); });
 })();
 </script>
+<div id="tkConfirm" hidden><div class="tkc-card"><p class="tkc-msg" id="tkcMsg"></p><div class="tkc-row"><button type="button" class="tkc-no" id="tkcNo">取消</button><button type="button" class="tkc-yes" id="tkcYes">删除</button></div></div></div>
 </body>
 </html>
