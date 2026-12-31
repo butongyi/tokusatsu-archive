@@ -1034,6 +1034,7 @@ button.rt.plain:hover{text-decoration:none;color:inherit}
 }
 .me-sw[data-on="1"]{border-color:var(--violet);background:var(--violet)}
 .me-sw[data-on="1"] i{left:23px;background:#fff}
+.me-hint{margin:8px 0 0;font-size:11.5px;line-height:1.7;color:var(--dim2)}
 .me-stat{margin-right:auto;font-size:11.5px;color:var(--dim2)}
 #me .modal-card{padding-top:22px}
 #me .close{
@@ -1589,6 +1590,7 @@ html[data-theme="light"] .card .sheen{background:linear-gradient(105deg,transpar
       <span>消息通知</span>
       <button class="me-sw" id="meNotify" type="button" role="switch" aria-checked="false" data-on="0"><i></i></button>
     </div>
+    <p class="me-hint" id="meNotifyHint" hidden></p>
     <div class="me-row">
       <button class="btn btn-primary" id="meSave" type="button">保存</button>
       <button class="me-reset" id="meReset" type="button">清除本地记录</button>
@@ -2317,11 +2319,27 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
   window.tkNotifyOn = notifyOn;
   window.tkToast = toast;
   $('meNotify').addEventListener('click', function(){
-    if(notifyOn()){ try { localStorage.setItem('tk.notify', '0'); } catch(e){} paintNotify(); return; }
-    if(!notifySupported()){ toast('这个浏览器不支持通知'); return; }
-    if(Notification.permission === 'denied'){ toast('浏览器里已拒绝通知'); return; }
+    var hint = $('meNotifyHint');
+    if(notifyOn()){
+      try { localStorage.setItem('tk.notify', '0'); } catch(e){}
+      if(hint) hint.hidden = true;
+      paintNotify();
+      return;
+    }
+    if(!notifySupported()){
+      if(hint){ hint.textContent = '这个浏览器打不开通知。'; hint.hidden = false; }
+      return;
+    }
+    if(Notification.permission === 'denied'){
+      if(hint){
+        hint.textContent = '浏览器已禁止通知。点地址栏左边的小图标 → 网站设置 → 通知 → 允许，再回来打开这个开关。';
+        hint.hidden = false;
+      }
+      return;
+    }
     Notification.requestPermission().then(function(p){
       try { localStorage.setItem('tk.notify', p === 'granted' ? '1' : '0'); } catch(e){}
+      if(hint) hint.hidden = p === 'granted' ? true : false;
       paintNotify();
     });
   });
