@@ -1079,7 +1079,6 @@ button.rt.plain:hover{text-decoration:none;color:inherit}
 .me-sw[data-on="1"] i{transform:translateX(20px)}
 .me-sw[data-on="1"]:active i{transform:translateX(16px)}
 .me-sw-wrap{display:flex;align-items:center;gap:8px}
-.me-sw-wrap[hidden]{display:none}
 .me-sw-state{font-style:normal;font-size:11.5px;color:var(--dim2);min-width:22px;text-align:right}
 .me-sw-state[data-on="1"]{color:var(--violet)}
 .me-unlock{padding:0;border:0;background:none;color:var(--violet);font-family:inherit;font-size:12px;cursor:pointer}
@@ -1133,17 +1132,6 @@ button.rt.plain:hover{text-decoration:none;color:inherit}
 .me-list i{font-style:normal;font-size:11px;color:var(--dim2)}
 .me-list button:hover b{color:var(--violet)}
 .me-empty2{margin:12px 0 0;font-size:12px;color:var(--dim2)}
-.nbar{
-  position:fixed;left:12px;right:12px;top:10px;z-index:130;max-width:420px;margin:0 auto;
-  display:flex;align-items:center;gap:10px;padding:11px 12px;
-  background:#fff;border-radius:13px;box-shadow:0 10px 30px rgba(13,19,27,.2);
-  border:1px solid var(--line2);animation:nbarIn .22s ease;
-}
-.nbar[hidden]{display:none}
-@keyframes nbarIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
-.nbar-txt{flex:1;min-width:0;font-size:12.5px;line-height:1.6;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nbar-go{flex:0 0 auto;height:30px;padding:0 13px;border:0;border-radius:8px;background:var(--violet);color:#fff;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer}
-.nbar-x{flex:0 0 auto;width:26px;height:26px;border:0;border-radius:7px;background:none;color:var(--dim2);font-size:17px;line-height:1;cursor:pointer}
 .toast{
   position:fixed;left:50%;bottom:28px;transform:translate(-50%,12px);
   padding:11px 18px;border-radius:2px;background:var(--toast-bg);border:1px solid var(--hint-line);
@@ -1617,8 +1605,15 @@ html[data-theme="light"] .card .sheen{background:linear-gradient(105deg,transpar
       </label>
       <p class="me-hint" id="meAuthHint" hidden></p>
     </div>
-    
-        <div class="me-row">
+    <div class="me-notify" id="meNotifyRow">
+      <span>消息通知</span>
+      <span class="me-sw-wrap">
+        <em class="me-sw-state" id="meNotifyState">关</em>
+        <button class="me-sw" id="meNotify" type="button" role="switch" aria-checked="false" data-on="0"><i></i></button>
+      </span>
+    </div>
+    <p class="me-hint" id="meNotifyHint" hidden></p>
+    <div class="me-row">
       <button class="btn btn-primary" id="meSave" type="button">保存</button>
       <button class="me-reset" id="meReset" type="button">清除本地记录</button>
     </div>
@@ -1630,11 +1625,6 @@ html[data-theme="light"] .card .sheen{background:linear-gradient(105deg,transpar
   </div>
 </div>
 
-<div class="nbar" id="nbar" hidden>
-  <span class="nbar-txt" id="nbarTxt"></span>
-  <button class="nbar-go" id="nbarGo" type="button">查看</button>
-  <button class="nbar-x" id="nbarX" type="button" aria-label="关闭">×</button>
-</div>
 <div class="toast" id="toast"></div>
 
 
@@ -2239,6 +2229,7 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     $('meCount').textContent = '0';
     $('me').classList.add('open');
     if(window.TK_BOARD) window.TK_BOARD.me();
+    paintNotify();
     if(window.tkMarkSeen) window.tkMarkSeen();
     if(!noHist && window.TK_NAV) window.TK_NAV.push({ v: 'me' });
   }
@@ -2262,7 +2253,51 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     paintMe();
     if(window.TK_BOARD) window.TK_BOARD.refresh();
   });
+  function notifySupported(){ return 'Notification' in window; }
+  function notifySaved(){ try { return localStorage.getItem('tk.notify') === '1'; } catch(e){ return false; } }
+  function notifyOn(){ return notifySaved() && notifySupported() && Notification.permission === 'granted'; }
+  function paintNotify(){
+    var b = $('meNotify'); if(!b) return;
+    var on = notifyOn();
+    b.setAttribute('data-on', on ? '1' : '0');
+    b.setAttribute('aria-checked', on ? 'true' : 'false');
+    var s = $('meNotifyState');
+    if(s){ s.textContent = on ? '开' : '关'; s.setAttribute('data-on', on ? '1' : '0'); }
+  }
+  window.tkNotifyOn = notifyOn;
   window.tkToast = toast;
+  $('meNotify').addEventListener('click', function(){
+    toggleNotify();
+  });
+  $('meNotifyRow').addEventListener('click', function(e){
+    if(e.target.closest('#meNotify')) return;
+    toggleNotify();
+  });
+  function toggleNotify(){
+    var hint = $('meNotifyHint');
+    if(notifyOn()){
+      try { localStorage.setItem('tk.notify', '0'); } catch(e){}
+      if(hint) hint.hidden = true;
+      paintNotify();
+      return;
+    }
+    if(!notifySupported()){
+      if(hint){ hint.textContent = '这个浏览器打不开通知。'; hint.hidden = false; }
+      return;
+    }
+    if(Notification.permission === 'denied'){
+      if(hint){
+        hint.textContent = '浏览器已禁止通知。在浏览器的设置里找到本站的网站权限，把通知改成允许，再回来打开这个开关。';
+        hint.hidden = false;
+      }
+      return;
+    }
+    Notification.requestPermission().then(function(p){
+      try { localStorage.setItem('tk.notify', p === 'granted' ? '1' : '0'); } catch(e){}
+      if(hint) hint.hidden = p === 'granted' ? true : false;
+      paintNotify();
+    });
+  }
   $('meReset').addEventListener('click', function(){
     try { localStorage.removeItem('tk.nick'); localStorage.removeItem('tk.av'); localStorage.removeItem('tk.bio'); } catch(e){}
     $('meNick').value = '';
@@ -3094,35 +3129,17 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     }).catch(function(){});
   }
 
-  var barTimer = 0;
-  function hideBar(){ var el = document.getElementById('nbar'); if(el) el.hidden = true; }
-  function showBar(text, topicId){
-    var el = document.getElementById('nbar'), t = document.getElementById('nbarTxt');
-    if(!el || !t) return;
-    t.textContent = text;
-    el.hidden = false;
-    if(barTimer) clearTimeout(barTimer);
-    barTimer = setTimeout(hideBar, 9000);
-    var go = document.getElementById('nbarGo');
-    go.onclick = function(){ hideBar(); if(topicId) jumpToTopic(topicId); };
-  }
-  window.tkBar = showBar;
-  var nbarX = document.getElementById('nbarX');
-  if(nbarX) nbarX.addEventListener('click', hideBar);
-
   function notifyNew(row, isTopic){
     var name = row.name || '匿名';
-    var text = isTopic ? (name + ' 发帖：' + row.title) : (name + ' 回复了你：' + String(row.body || '').slice(0, 30));
+    var text = isTopic ? (name + ' 发帖：' + row.title) : (name + '：' + String(row.body || '').slice(0, 40));
     var topicId = isTopic ? row.id : row.topic_id;
-    var sys = false;
-    if('Notification' in window && Notification.permission === 'granted'){
+    if(window.tkNotifyOn && window.tkNotifyOn()){
       try {
         var n = new Notification('玩家交流', { body: text, tag: 'tk' + (isTopic ? 't' : 'r') + row.id });
-        n.onclick = function(){ window.focus(); if(topicId) jumpToTopic(topicId); n.close(); };
-        sys = true;
-      } catch(e){ sys = false; }
+        n.onclick = function(){ window.focus(); jumpToTopic(topicId); n.close(); };
+      } catch(e){}
     }
-    if(!sys) showBar(text, topicId);
+    if(window.tkToast) window.tkToast(text, 6000);
   }
 
   function touchedMe(r){
