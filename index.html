@@ -1638,7 +1638,6 @@ html[data-theme="light"] .card .sheen{background:linear-gradient(105deg,transpar
       <button class="btn btn-primary" id="meSave" type="button">保存</button>
       <button class="me-reset" id="meReset" type="button">清除本地记录</button>
     </div>
-    <p class="me-note">本站没有账号，身份只存在这台设备上。清除后，之前发过的帖子和回复就不再属于你。</p>
     <div class="me-list-head" id="meRepHead" hidden>回复我的<span id="meRepCount">0</span></div>
     <div class="me-list" id="meRepList" hidden></div>
     <div class="me-list-head" id="mePostHead" hidden>我发过的帖子<span id="meCount">0</span></div>
@@ -2281,6 +2280,7 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
   });
   window.tkToast = toast;
   $('meReset').addEventListener('click', function(){
+    if(!window.confirm('清除昵称、头像和签名？发过的帖子和回复还在，仍属于你。')) return;
     try { localStorage.removeItem('tk.nick'); localStorage.removeItem('tk.av'); localStorage.removeItem('tk.bio'); } catch(e){}
     $('meNick').value = '';
     paintMe();
@@ -3342,6 +3342,7 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
       showBoard(true, true);
       if(history.replaceState) history.replaceState({ v: 'cats' }, '', '#board');
     }
+    if(/[?&]me=1/.test(location.search) && window.tkOpenMe) window.tkOpenMe(true);
   }).catch(function(err){ console.warn(err); });
 })();
 </script>
