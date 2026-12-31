@@ -719,6 +719,10 @@ body.board-mode .board-page{display:block}
   .bp-wall-form button{flex:1 1 100%}
   .bp-newbtn{height:30px;padding:0 12px;font-size:12px}
   .tp-main h3{font-size:17px}
+  .cm-row{flex-wrap:wrap}
+  .cm-acts{flex:0 0 100%;justify-content:flex-end;gap:14px;margin-top:2px;padding:0 4px 0 0}
+  .cm-acts .cm-like{margin-left:0}
+  .cm-acts .cm-replybtn{margin-left:0}
 }
 /* 评论区：参照音乐软件评论列表（头像 + 昵称 + 正文 + 时间/回复，细分割线） */
 .cm-count{margin:0;padding:12px 0 6px;font-size:11.5px;color:var(--dim2);letter-spacing:.02em}
@@ -2255,7 +2259,7 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
       if(window.TK_BOARD) window.TK_BOARD.refresh();
     });
   }
-  function openMe(){
+  function openMe(noHist){
     fillPal();
     $('meNick').value = savedNick();
     paintMe();
@@ -2263,10 +2267,17 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     $('meCount').textContent = '0';
     $('me').classList.add('open');
     if(window.TK_BOARD) window.TK_BOARD.me();
+    if(!noHist && window.TK_NAV) window.TK_NAV.push({ v: 'me' });
   }
-  $('btnMe').addEventListener('click', openMe);
-  $('meClose').addEventListener('click', function(){ $('me').classList.remove('open'); });
-  $('me').addEventListener('click', function(e){ if(e.target === $('me')) $('me').classList.remove('open'); });
+  function closeMe(noHist){
+    $('me').classList.remove('open');
+    if(!noHist && window.TK_NAV) window.TK_NAV.back();
+  }
+  window.tkOpenMe = openMe;
+  window.tkCloseMe = closeMe;
+  $('btnMe').addEventListener('click', function(){ openMe(); });
+  $('meClose').addEventListener('click', function(){ closeMe(); });
+  $('me').addEventListener('click', function(e){ if(e.target === $('me')) closeMe(); });
   $('meSave').addEventListener('click', function(){
     var v = ($('meNick').value || '').trim();
     var b = ($('meBioIn').value || '').trim();
@@ -2617,7 +2628,7 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     wallTip.textContent = '';
   }
 
-  function openCat(catId){
+  function openCat(catId, noHist){
     curCat = catId;
     var cat = CATS.filter(function(c){ return c.id === catId; })[0];
     headEl.textContent = cat ? cat.name : '全部';
@@ -2628,9 +2639,10 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     modsEl.hidden = true;
     wallEl.hidden = false;
     window.scrollTo(0, 0);
+    if(!noHist) pushView({ v: 'topics', cat: catId });
   }
 
-  function openTopic(id){
+  function openTopic(id, noHist){
     curTopic = topics.filter(function(t){ return String(t.id) === String(id); })[0] || null;
     if(!curTopic) return;
     clearReplyTo();
@@ -2639,6 +2651,7 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     newPane.hidden = true;
     topicView.hidden = false;
     window.scrollTo(0, 0);
+    if(!noHist) pushView({ v: 'topic', cat: curCat, id: curTopic.id });
   }
 
   function backToTopics(){
@@ -2714,10 +2727,20 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
       .then(function(){ newSend.disabled = false; newSend.textContent = '发布'; });
   }
 
-  function showBoard(on){
+  function pushView(st){
+    if(history.pushState) history.pushState(st, '', '#board');
+  }
+
+  function showBoard(on, noHist){
     document.body.classList.toggle('board-mode', on);
-    if(on){ renderCats(); wallEl.hidden = true; modsEl.hidden = false; window.scrollTo(0, 0); }
-    if(history.replaceState) history.replaceState(null, '', on ? '#board' : location.pathname + location.search);
+    if(!on && history.replaceState) history.replaceState(null, '', location.pathname + location.search);
+    if(on){
+      renderCats();
+      modsEl.hidden = false;
+      wallEl.hidden = true;
+      window.scrollTo(0, 0);
+      if(!noHist) pushView({ v: 'cats' });
+    }
   }
 
   function renderMe(){
@@ -2739,10 +2762,12 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
       var t = topics.filter(function(x){ return String(x.id) === b.getAttribute('data-go'); })[0];
       if(!t) return;
       document.getElementById('me').classList.remove('open');
-      showBoard(true);
       var catId = CATS.filter(function(c){ return c.name === t.cat || c.id === t.cat; })[0];
-      openCat(catId ? catId.id : 'all');
-      openTopic(t.id);
+      var cid = catId ? catId.id : 'all';
+      if(history.replaceState) history.replaceState({ v: 'topic', cat: cid, id: t.id }, '', '#board');
+      showBoard(true, true);
+      openCat(cid, true);
+      openTopic(t.id, true);
     };
   }
 
@@ -2752,10 +2777,47 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
   };
 
   document.getElementById('btnBoard').addEventListener('click', function(){ showBoard(true); });
-  document.getElementById('boardBack').addEventListener('click', function(){ showBoard(false); });
-  document.getElementById('wallBack').addEventListener('click', function(){
-    if(curTopic){ backToTopics(); } else { backToCats(); }
+  document.getElementById('boardBack').addEventListener('click', function(){
+    if(history.state && history.state.v){ history.back(); } else { showBoard(false); }
   });
+  document.getElementById('wallBack').addEventListener('click', function(){
+    if(history.state && history.state.v){ history.back(); }
+    else if(curTopic){ backToTopics(); } else { backToCats(); }
+  });
+
+  function applyState(s){
+    var me = document.getElementById('me');
+    var meOpen = me && me.classList.contains('open');
+    if(!s || !s.v){
+      if(meOpen && window.tkCloseMe) window.tkCloseMe(true);
+      if(document.body.classList.contains('board-mode')) showBoard(false, true);
+      return;
+    }
+    if(s.v === 'me'){
+      if(!meOpen && window.tkOpenMe) window.tkOpenMe(true);
+      return;
+    }
+    if(meOpen && window.tkCloseMe) window.tkCloseMe(true);
+    showBoard(true, true);
+    if(s.v === 'topics'){ openCat(s.cat, true); }
+    else if(s.v === 'topic'){ openCat(s.cat, true); openTopic(s.id, true); }
+    else { backToCats(); modsEl.hidden = false; wallEl.hidden = true; }
+  }
+
+  window.addEventListener('popstate', function(e){ applyState(e.state); });
+
+  window.TK_NAV = {
+    push: pushView,
+    back: function(){
+      if(history.state && history.state.v){ history.back(); }
+      else { document.getElementById('me').classList.remove('open'); }
+    }
+  };
+
+  if(location.hash === '#board'){
+    showBoard(true, true);
+    if(history.replaceState) history.replaceState({ v: 'cats' }, '', '#board');
+  }
 
   modsEl.addEventListener('click', function(e){
     var b = e.target.closest ? e.target.closest('.bp-cat') : null;
