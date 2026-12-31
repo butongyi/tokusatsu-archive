@@ -2347,6 +2347,48 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
   var SB_KEY = 'sb_publishable_cWWmG74S0qtk9VjYLJilwQ_4NLZ3raQ';
   /* ========================================================= */
 
+  /* 匿名身份：打开网页时后台静默登录一次，用来让数据库只允许本人删改自己的内容 */
+  var SB_TOKEN = '';
+  var SB_SESSION_KEY = 'tk.sb.session';
+  function sbSession(){ try { return JSON.parse(localStorage.getItem(SB_SESSION_KEY) || 'null'); } catch(e){ return null; } }
+  function sbSave(o){ try { if(o) localStorage.setItem(SB_SESSION_KEY, JSON.stringify(o)); else localStorage.removeItem(SB_SESSION_KEY); } catch(e){} }
+  function sbAuth(path, body){
+    return fetch(SB_URL.replace(/\/$/, '') + '/auth/v1/' + path, {
+      method: 'POST',
+      headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {})
+    }).then(function(r){
+      if(!r.ok) return r.text().then(function(t){ throw new Error(r.status + ' ' + t); });
+      return r.json();
+    });
+  }
+  function ensureSession(){
+    if(!ready()) return Promise.resolve();
+    var s = sbSession();
+    if(s && s.access_token && s.expires_at && s.expires_at * 1000 - Date.now() > 60000){
+      SB_TOKEN = s.access_token;
+      return Promise.resolve();
+    }
+    var p = (s && s.refresh_token)
+      ? sbAuth('token?grant_type=refresh_token', { refresh_token: s.refresh_token })
+      : sbAuth('signup', { data: {}, gotrue_meta_security: {} });
+    return p.then(function(j){
+      if(!j || !j.access_token) throw new Error('no token');
+      var out = {
+        access_token: j.access_token,
+        refresh_token: j.refresh_token || '',
+        expires_at: Math.floor(Date.now() / 1000) + (j.expires_in || 3600),
+        user_id: (j.user && j.user.id) || ''
+      };
+      sbSave(out);
+      SB_TOKEN = out.access_token;
+      try { localStorage.setItem('tk.auth', out.user_id); } catch(e){}
+    }).catch(function(e){
+      console.warn('anonymous auth: ' + (e && e.message));
+      sbSave(null); SB_TOKEN = '';
+    });
+  }
+
   var works = (window.SITE_DATA && window.SITE_DATA.series) || [];
   var all = [];
   var cur = null;
@@ -2375,7 +2417,7 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     opts = opts || {};
     var baseHeaders = {
       'apikey': SB_KEY,
-      'Authorization': 'Bearer ' + SB_KEY,
+      'Authorization': 'Bearer ' + (SB_TOKEN || SB_KEY),
       'Content-Type': 'application/json'
     };
     var extra = opts.headers || {};
@@ -2439,7 +2481,7 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
   function rest(table, query, opts){
     var url = SB_URL.replace(/\/$/, '') + '/rest/v1/' + table + query;
     opts = opts || {};
-    var baseHeaders = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' };
+    var baseHeaders = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + (SB_TOKEN || SB_KEY), 'Content-Type': 'application/json' };
     var extra = opts.headers || {};
     for(var k in extra){ if(extra.hasOwnProperty(k)) baseHeaders[k] = extra[k]; }
     opts.headers = baseHeaders;
@@ -2548,7 +2590,7 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     var tOn = likedByMe('topic', curTopic.id), tN = likeCount('topic', curTopic.id);
     tpLike.innerHTML = ICON_LIKE + (tN || '');
     tpLike.classList.toggle('on', tOn);
-    tpDel.hidden = !(curTopic.uid && String(curTopic.uid) === String(myUid()));
+    tpDel.hidden = !isMine(curTopic);
     var all = repliesOf(curTopic.id);
     _byId = {}; all.forEach(function(r){ _byId[r.id] = r; });
     var top = all.filter(function(r){ return !r.parent || !_byId[r.parent]; });
@@ -2627,6 +2669,23 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     if(wallText) wallText.placeholder = '回复…';
   }
 
+  function unifyNames(){
+    var latest = {};
+    function scan(rows){
+      (rows || []).forEach(function(r){
+        if(!r || !r.uid) return;
+        var t = new Date(r.created_at).getTime() || 0;
+        if(!latest[r.uid] || t >= latest[r.uid].t){ latest[r.uid] = { t: t, name: r.name || '匿名' }; }
+      });
+    }
+    scan(topics); scan(replies);
+    function apply(rows){
+      (rows || []).forEach(function(r){ if(r && r.uid && latest[r.uid]) r.name = latest[r.uid].name; });
+    }
+    apply(topics); apply(replies);
+  }
+  window.TK_UNIFY = unifyNames;
+
   function load(){
     if(demo){
       topics = DEMO.map(function(d, i){ return {id: i + 1, cat: d.work, title: d.body, body: d.body, name: d.name, created_at: d.created_at, bumped_at: d.reply_at || d.created_at}; });
@@ -2636,14 +2695,17 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
       return Promise.resolve();
     }
     if(!ready()){ renderCats(); return Promise.resolve(); }
-    return Promise.all([
-      rest('topics', '?select=id,cat,title,body,name,uid,av,bio,created_at,bumped_at&order=bumped_at.desc&limit=500'),
-      rest('replies', '?select=id,topic_id,parent,body,name,uid,av,bio,lord,official,created_at&order=created_at.asc&limit=2000'),
+    return ensureSession().then(function(){
+      return Promise.all([
+      rest('topics', '?select=id,cat,title,body,name,uid,av,bio,auth_uid,created_at,bumped_at&order=bumped_at.desc&limit=500'),
+      rest('replies', '?select=id,topic_id,parent,body,name,uid,av,bio,auth_uid,lord,official,created_at&order=created_at.asc&limit=2000'),
       rest('likes', '?select=kind,target_id,uid&limit=5000')
-    ]).then(function(res){
+      ]);
+    }).then(function(res){
       topics = res[0] || [];
       replies = res[1] || [];
       likes = res[2] || [];
+      unifyNames();
       renderCats(); renderMe();
       pollFirst = false;
       paintDot();
@@ -2983,7 +3045,13 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     toggleLike('topic', curTopic.id);
   });
 
-  function isMine(row){ return !!(row && row.uid && String(row.uid) === String(myUid())); }
+  function myAuth(){ try { return localStorage.getItem('tk.auth') || ''; } catch(e){ return ''; } }
+  function isMine(row){
+    if(!row) return false;
+    var a = myAuth();
+    if(a) return !!row.auth_uid && String(row.auth_uid) === a;
+    return !!(row.uid && String(row.uid) === String(myUid()));
+  }
 
   tpDel.addEventListener('click', function(){
     if(!curTopic) return;
@@ -3232,8 +3300,8 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     if(document.hidden) return;
     var tMax = maxId(topics), rMax = maxId(replies);
     Promise.all([
-      rest('topics', '?select=id,cat,title,body,name,uid,av,bio,created_at,bumped_at&id=gt.' + tMax + '&order=id.asc&limit=20'),
-      rest('replies', '?select=id,topic_id,parent,body,name,uid,av,bio,lord,created_at&id=gt.' + rMax + '&order=id.asc&limit=50')
+      rest('topics', '?select=id,cat,title,body,name,uid,av,bio,auth_uid,created_at,bumped_at&id=gt.' + tMax + '&order=id.asc&limit=20'),
+      rest('replies', '?select=id,topic_id,parent,body,name,uid,av,bio,auth_uid,lord,created_at&id=gt.' + rMax + '&order=id.asc&limit=50')
     ]).then(function(res){
       var nt = res[0] || [], nr = res[1] || [];
       nt.forEach(function(t){
@@ -3246,6 +3314,7 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
         replies.push(r);
         if(!pollFirst && r.uid !== myUid()) notifyNew(r, false);
       });
+      unifyNames();
       if(document.body.classList.contains('board-mode')){
         renderCats();
         if(curCat) renderTopics();
