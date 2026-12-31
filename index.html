@@ -773,6 +773,14 @@ body.board-mode .board-page{display:block}
   font-style:normal;padding:1px 5px;border-radius:4px;background:#fff0f5;
   font-size:10px;font-weight:700;border:1px solid rgba(255,59,141,.3);line-height:1.5;
 }
+.cm-veri{display:inline-flex;align-items:center;gap:3px;margin-left:6px;font-style:normal;color:var(--hot);font-size:10.5px;letter-spacing:.02em;font-weight:700;vertical-align:middle}
+.cm-veri svg{width:13px;height:13px;flex:0 0 auto}
+.cm-line .cm-veri{margin-left:5px;font-size:10px}
+.cm-line .cm-veri svg{width:11px;height:11px}
+.cm-off-head{display:flex;align-items:center;gap:5px;margin:12px 0 0;font-size:10.5px;letter-spacing:.08em;color:var(--hot);font-weight:700}
+.cm-off-head svg{width:12px;height:12px}
+.cm-row.off{margin:10px 0 2px;padding:13px 14px 12px;border:1px solid rgba(255,46,126,.24);border-radius:12px;background:linear-gradient(180deg,#FFF6FA 0%,#FFFFFF 72%);box-shadow:0 1px 2px rgba(255,46,126,.07)}
+.cm-row.off .cm-nick{display:flex;align-items:center;flex-wrap:wrap;white-space:normal}
 .cm-text{margin:7px 0 0;color:#2b3242;font-size:13.5px;line-height:1.8;white-space:pre-wrap;word-break:break-word}
 .cm-text b{color:var(--hot);font-weight:700}
 .cm-meta{margin:8px 0 0;display:flex;align-items:center;gap:10px;font-size:11px;color:var(--dim2)}
@@ -1073,7 +1081,10 @@ button.rt.plain:hover{text-decoration:none;color:inherit}
 .me-sw-wrap{display:flex;align-items:center;gap:8px}
 .me-sw-state{font-style:normal;font-size:11.5px;color:var(--dim2);min-width:22px;text-align:right}
 .me-sw-state[data-on="1"]{color:var(--violet)}
+.me-unlock{padding:0;border:0;background:none;color:var(--violet);font-family:inherit;font-size:12px;cursor:pointer}
+.me-unlock[data-on="1"]{color:var(--dim2);cursor:default}
 .me-hint{margin:8px 0 0;font-size:11.5px;line-height:1.7;color:var(--dim2)}
+.me-field[hidden],.me-notify[hidden]{display:none}
 .me-stat{margin-right:auto;font-size:11.5px;color:var(--dim2)}
 #me .modal-card{padding-top:22px}
 #me .close{
@@ -1191,104 +1202,6 @@ button.rt.plain:hover{text-decoration:none;color:inherit}
 }
 @media(prefers-reduced-motion:reduce){
   *{animation-duration:.001s!important;transition-duration:.001s!important}
-}
-
-/* ================= 作者后台 ================= */
-body.ad-lock{overflow:hidden}
-#admin{position:fixed;inset:0;z-index:120;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;display:none}
-#admin.open{display:block}
-.ad-top{
-  position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;padding:10px 16px;
-  background:var(--topbar);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  border-bottom:1px solid var(--line);
-}
-.ad-top .ad-tag{
-  flex:0 0 auto;font-family:ui-monospace,monospace;font-size:9px;letter-spacing:.16em;
-  color:var(--hot);border:1px solid rgba(255,46,126,.42);padding:3px 6px;white-space:nowrap;
-}
-.ad-top .ad-ttl{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;font-size:14px;font-weight:800}
-.ad-top .ad-ttl span{font-family:ui-monospace,monospace;font-size:8.5px;letter-spacing:.16em;color:var(--dim2);font-weight:400}
-.ad-wrap{width:min(760px,100%);margin:0 auto;padding:18px 16px 48px}
-.ad-lead h2{margin:0;font-size:clamp(20px,5.6vw,26px);font-weight:900;letter-spacing:-.01em}
-.ad-lead p{margin:8px 0 0;font-size:12.5px;line-height:1.8;color:var(--dim)}
-.ad-lead p b{color:var(--ink);font-weight:700}
-.ad-big{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 0}
-.ad-big .b{
-  min-width:0;padding:14px 13px 13px;background:var(--surface);
-  border:1px solid var(--line);border-top:2px solid var(--neon);
-}
-.ad-big .b.full{grid-column:1 / -1;border-top-color:var(--hot)}
-.ad-big .b.ghost{border-top-color:var(--line);background:var(--surface2)}
-.ad-big .b.ghost b{color:var(--dim2);font-weight:700}
-.ad-big .b i{
-  display:block;font-style:normal;font-family:ui-monospace,monospace;font-size:8.5px;
-  letter-spacing:.12em;color:var(--dim2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-.ad-big .b b{
-  display:block;margin:7px 0 5px;font-size:clamp(19px,5.2vw,26px);font-weight:900;
-  letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;
-}
-.ad-big .b span{display:block;font-size:10.5px;line-height:1.5;color:var(--dim)}
-.ad-src{margin:10px 0 0;font-size:11px;line-height:1.7;color:var(--dim2)}
-.ad-card{margin:18px 0 0;padding:17px 16px 16px;background:var(--panel-bg);border:1px solid var(--panel-line)}
-.ad-card h3{margin:0;font-size:15px;font-weight:800;letter-spacing:.01em}
-.ad-h{display:flex;align-items:center;gap:10px;justify-content:space-between}
-.ad-state{
-  flex:0 0 auto;font-family:ui-monospace,monospace;font-size:9.5px;letter-spacing:.1em;
-  padding:3px 7px;border:1px solid var(--line);color:var(--dim2);white-space:nowrap;
-}
-.ad-state.on{color:#3DDC97;border-color:rgba(61,220,151,.5);background:rgba(61,220,151,.08)}
-.ad-card .en{margin:6px 0 0;font-family:ui-monospace,monospace;font-size:9px;letter-spacing:.18em;color:var(--dim2)}
-.ad-card p{margin:10px 0 0;font-size:12.5px;line-height:1.85;color:var(--sub)}
-.ad-card p b{color:var(--ink);font-weight:700}
-.ad-steps{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:9px}
-.ad-steps li{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;font-size:12.5px;line-height:1.75;color:var(--sub)}
-.ad-steps li i{
-  width:24px;height:24px;display:grid;place-items:center;font-style:normal;
-  font-family:ui-monospace,monospace;font-size:10px;color:var(--neon);
-  border:1px solid var(--chip-on-line);border-radius:50%;
-}
-.ad-kv{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
-.ad-kv .k{padding:6px 9px;background:var(--num-bg);border:1px solid var(--num-line);font-size:11px;color:var(--dim)}
-.ad-kv .k b{margin-left:4px;color:var(--ink);font-weight:700}
-.ad-act{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
-.ad-act .btn{flex:1 1 150px;height:42px;font-size:13px}
-.ad-gate{min-height:100%;display:grid;place-items:center;padding:24px 16px}
-.ad-gate[hidden]{display:none}
-.ad-wrap[hidden]{display:none}
-.ad-gate-box{width:min(360px,100%);padding:24px 20px;background:var(--panel-bg);border:1px solid var(--panel-line);border-radius:14px;text-align:center}
-.ad-gate-box .ad-tag{display:inline-block;padding:3px 7px;border:1px solid var(--line);border-radius:4px;font-family:ui-monospace,monospace;font-size:8.5px;letter-spacing:.16em;color:var(--dim2)}
-.ad-gate-h{margin:14px 0 0;font-size:16px;font-weight:800;color:var(--ink)}
-.ad-gate-box input{width:100%;height:42px;margin:12px 0 0;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font-size:15px;text-align:center;letter-spacing:.2em;font-family:inherit}
-.ad-gate-box input:focus{outline:none;border-color:var(--chip-on-line)}
-.ad-gate-box input::placeholder{letter-spacing:0;font-size:13px;color:var(--dim2)}
-.ad-gate-box .btn{width:100%;height:42px;margin:10px 0 0;font-size:13.5px}
-.ad-gate-tip{margin:9px 0 0;min-height:16px;font-size:11.5px;line-height:1.6;color:#FF3B5C}
-.ad-gate-back{margin:6px 0 0;padding:0;border:0;background:none;color:var(--dim2);font-size:11.5px;font-family:inherit;cursor:pointer}
-.ad-tools{display:flex;gap:8px;margin:12px 0 0}
-.ad-tools input{flex:1 1 auto;min-width:0;height:38px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font-size:12.5px;font-family:inherit}
-.ad-tools input:focus{outline:none;border-color:var(--chip-on-line)}
-.ad-tools .btn{flex:0 0 auto;height:38px;padding:0 14px;font-size:12.5px}
-.ad-flt{display:flex;flex-wrap:wrap;gap:6px;margin:11px 0 0}
-.ad-flt button{padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--dim);font-size:11.5px;font-family:inherit;cursor:pointer}
-.ad-flt button.on{background:var(--chip-on-bg);border-color:var(--chip-on-line);color:var(--neon)}
-.ad-list{margin:12px 0 0;display:grid;gap:8px}
-.ad-t{padding:12px 13px;background:var(--surface2);border:1px solid var(--line);border-radius:10px}
-.ad-t-h{display:flex;gap:10px;align-items:flex-start}
-.ad-t-h b{flex:1;min-width:0;font-size:13px;font-weight:700;color:var(--ink);line-height:1.5;word-break:break-word}
-.ad-t p{margin:6px 0 0;font-size:11.5px;color:var(--dim2);line-height:1.6}
-.ad-body{margin:8px 0 0;font-size:12px;color:var(--dim);line-height:1.75;white-space:pre-wrap;word-break:break-word}
-.ad-r{margin:10px 0 0;padding-top:9px;border-top:1px dashed var(--line);display:grid;gap:9px}
-.ad-r-i{display:flex;gap:8px;align-items:flex-start}
-.ad-r-i .x{flex:1;min-width:0;font-size:11.5px;color:var(--dim);line-height:1.65;word-break:break-word}
-.ad-r-i .x i{display:block;margin-top:3px;font-style:normal;font-size:10.5px;color:var(--dim2)}
-.ad-del{flex:0 0 auto;padding:0;border:0;background:none;color:#FF3B5C;font-size:11px;font-family:inherit;cursor:pointer;line-height:1.6}
-.ad-del[disabled]{opacity:.4;cursor:default}
-.ad-note{margin:16px 0 0;padding:11px 13px;border-left:2px solid var(--hint-line);background:var(--hint-bg);font-size:11px;line-height:1.8;color:var(--dim)}
-.ad-note b{color:var(--tip-ink);font-weight:600}
-@media(max-width:560px){
-  .ad-top .ad-ttl span{display:none}
-  .ad-big .b.full b{font-size:clamp(26px,9vw,34px)}
 }
 
 /* ================= 特摄化皮肤：HUD·装甲·音效 ================= */
@@ -1679,6 +1592,19 @@ html[data-theme="light"] .card .sheen{background:linear-gradient(105deg,transpar
     <label class="me-field">签名
       <input id="meBioIn" maxlength="30" placeholder="一句话" autocomplete="off">
     </label>
+    <div class="me-notify" id="meAuthorRow" hidden>
+      <span>以官方身份回复</span>
+      <span class="me-sw-wrap">
+        <em class="me-sw-state" id="meAuthorState">关</em>
+        <button class="me-sw" id="meAuthor" type="button" role="switch" aria-checked="false" data-on="0"><i></i></button>
+      </span>
+    </div>
+    <div id="meAuthBox" hidden>
+      <label class="me-field" id="meAuthField">口令
+        <input id="meAuthPass" type="password" inputmode="numeric" autocomplete="off" placeholder="口令">
+      </label>
+      <p class="me-hint" id="meAuthHint" hidden></p>
+    </div>
     <div class="me-notify" id="meNotifyRow">
       <span>消息通知</span>
       <span class="me-sw-wrap">
@@ -1701,57 +1627,6 @@ html[data-theme="light"] .card .sheen{background:linear-gradient(105deg,transpar
 
 <div class="toast" id="toast"></div>
 
-
-<div id="admin" aria-hidden="true">
-  <div class="ad-top">
-    <span class="ad-tag">AUTHOR CONSOLE</span>
-    <div class="ad-ttl">论坛管理<span>ONLY FOR 不同意</span></div>
-    <button class="close" id="adClose" aria-label="关闭">×</button>
-  </div>
-  <div class="ad-gate" id="adGate">
-    <div class="ad-gate-box">
-      <span class="ad-tag">AUTHOR CONSOLE</span>
-      <p class="ad-gate-h">输入口令</p>
-      <input id="adPass" type="password" inputmode="numeric" autocomplete="off" placeholder="口令">
-      <button class="btn btn-primary" id="adGo" type="button">进入</button>
-      <p class="ad-gate-tip" id="adTip"></p>
-      <button class="ad-gate-back" id="adGateBack" type="button">回前台</button>
-    </div>
-  </div>
-  <div class="ad-wrap" id="adMain" hidden>
-
-    <div class="ad-lead">
-      <p>所有帖子和回复都在这，能直接删。删了不可恢复。</p>
-    </div>
-    <div class="ad-big">
-      <div class="b"><i>帖子</i><b id="adT">—</b><span>四个板块合计</span></div>
-      <div class="b"><i>回复</i><b id="adR">—</b><span>含楼中楼</span></div>
-      <div class="b ghost"><i>点赞</i><b id="adL">—</b><span>帖子＋回复</span></div>
-      <div class="b ghost"><i>今天</i><b id="adToday">—</b><span>今天新发的帖子</span></div>
-    </div>
-    <p class="ad-src" id="adSrc">正在取数…</p>
-
-    <div class="ad-card">
-      <div class="ad-h">
-        <h3 id="adCatTitle">全部帖子</h3>
-        <span class="ad-state" id="adState">—</span>
-      </div>
-      <div class="ad-tools">
-        <input id="adQ" placeholder="搜标题、正文、昵称" autocomplete="off">
-        <button class="btn btn-ghost" id="adReload" type="button">刷新</button>
-      </div>
-      <div class="ad-flt" id="adFlt"></div>
-      <div class="ad-list" id="adList"></div>
-    </div>
-
-    <div class="ad-act">
-      <button class="btn btn-primary" id="adCopy" type="button">复制后台链接</button>
-      <button class="btn btn-ghost" id="adLock" type="button">锁定</button>
-      <button class="btn btn-ghost" id="adBack" type="button">回前台</button>
-    </div>
-    <div class="ad-note">站里没有入口，只有拿到链接的人进得来：网址后面加 <b>?admin=1</b>。存到手机浏览器收藏夹里最好用。</div>
-  </div>
-</div>
 
 <script>
 /* DATA_START */
@@ -2275,7 +2150,6 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
   $('sheet').addEventListener('click', function(e){ if(e.target === this) closeSheet(); });
   document.addEventListener('keydown', function(e){
     if(e.key !== 'Escape') return;
-    if($('admin').classList.contains('open')){ closeAdmin(); return; }
     if($('reader').classList.contains('open')){ closeReader(); return; }
     closeSheet(); closeModal();
   });
@@ -2443,82 +2317,11 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     try{ window._hmt.push(push); }catch(e){}
   }
 
-  // ---------- 后台（论坛管理） ----------
-  var AD_HASH = '698b7c265ebb10926c5b71ddb4c44a9a846b42bb3167786cde2006a8763dc027';
-  function adHash(str){
-    if(!(window.crypto && crypto.subtle && crypto.subtle.digest)) return Promise.resolve('');
-    return crypto.subtle.digest('SHA-256', new TextEncoder().encode('tkad|' + str)).then(function(buf){
-      return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('0' + b.toString(16)).slice(-2); }).join('');
-    });
-  }
-  function adUnlocked(){ try { return localStorage.getItem('tk.adok') === AD_HASH; } catch(e){ return false; } }
-  function adShowGate(on){
-    var g = $('adGate'), m = $('adMain');
-    if(g) g.hidden = !on;
-    if(m) m.hidden = on;
-  }
-  function adEnter(){
-    var v = ($('adPass').value || '').trim();
-    var tip = $('adTip');
-    if(!v){ if(tip) tip.textContent = '先输口令。'; return; }
-    adHash(v).then(function(h){
-      if(h && h === AD_HASH){
-        try { localStorage.setItem('tk.adok', AD_HASH); } catch(e){}
-        $('adPass').value = '';
-        if(tip) tip.textContent = '';
-        adShowGate(false);
-        if(window.TK_ADMIN) window.TK_ADMIN.refresh();
-      } else {
-        if(tip) tip.textContent = '口令不对。';
-      }
-    });
-  }
-  $('adGo').addEventListener('click', adEnter);
-  $('adPass').addEventListener('keydown', function(e){ if(e.key === 'Enter') adEnter(); });
-  $('adGateBack').addEventListener('click', function(){ closeAdmin(); });
-  $('adLock').addEventListener('click', function(){
-    try { localStorage.removeItem('tk.adok'); } catch(e){}
-    adShowGate(true);
-    var tip = $('adTip'); if(tip) tip.textContent = '已锁定。';
-    var i = $('adPass'); if(i){ i.value = ''; i.focus(); }
-  });
-
-
-  function openAdmin(){
-    $('admin').classList.add('open');
-    $('admin').setAttribute('aria-hidden','false');
-    document.body.classList.add('ad-lock');
-    if(adUnlocked()){
-      adShowGate(false);
-      if(window.TK_ADMIN){
-        window.TK_ADMIN.refresh();
-      } else {
-        setTimeout(function(){ if(window.TK_ADMIN) window.TK_ADMIN.refresh(); }, 400);
-      }
-    } else {
-      adShowGate(true);
-      setTimeout(function(){ var i = $('adPass'); if(i) i.focus(); }, 120);
-    }
-  }
-  function closeAdmin(){
-    $('admin').classList.remove('open');
-    $('admin').setAttribute('aria-hidden','true');
-    document.body.classList.remove('ad-lock');
-  }
-  $('adClose').addEventListener('click', closeAdmin);
-  $('adBack').addEventListener('click', closeAdmin);
-  $('adCopy').addEventListener('click', function(){
-    copyText(location.origin + location.pathname + '?admin=1');
-  });
-
   // ---------- 深链 ----------
-  var isAdmin = /[?&]admin=1/.test(location.search);
   var m = location.search.match(/w=([^&]+)/);
   var rd = location.search.match(/read=([^&]+)/);
   render();
-  if(isAdmin){
-    setTimeout(openAdmin, 60);
-  } else if(m){
+  if(m){
     setTimeout(function(){
       var sid = decodeURIComponent(m[1]);
       openSheet(sid);
@@ -2537,7 +2340,7 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
   var booted = false;
   try { booted = sessionStorage.getItem('ts.booted') === '1'; } catch(e){}
   if(/[?&]noboot=1/.test(location.search)) booted = true;
-  if(booted || isAdmin || !series.length){
+  if(booted || !series.length){
     $('boot').classList.add('hide');
   } else {
     setTimeout(function(){
@@ -2636,6 +2439,7 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     + '<path d="M17.6 12.6c.3 1.85.85 2.4 2.7 2.7v.7c-1.85.3-2.4.85-2.7 2.7h-.7c-.3-1.85-.85-2.4-2.7-2.7v-.7c1.85-.3 2.4-.85 2.7-2.7z"/></svg>'
   var CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
   var ICON_MSG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.9 9.9 0 0 1-3.3-.6L3 21l1.7-5a8.4 8.4 0 0 1-.7-3.5 8.4 8.4 0 0 1 8.4-8.4 8.4 8.4 0 0 1 8.6 8.4z"/></svg>';
+  var SEAL = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#FF2E7E"/><circle cx="12" cy="12" r="11" fill="none" stroke="#fff" stroke-opacity=".35"/><path d="M7.4 12.3l3.2 3.2 6.1-6.5" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var curCat = '';
   var curTopic = null;
   var sortMode = 'new';
@@ -2734,13 +2538,13 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     var nested = kids.length
       ? '<div class="cm-sub2">' + kids.map(function(k){
           var pn = _byId[k.parent] ? (_byId[k.parent].name || '匿名') : '';
-          return '<p class="cm-line" id="rl' + k.id + '"><em>' + esc(k.name || '匿名') + ' 回复 @' + esc(pn) + '</em><span>' + esc(k.body) + '</span></p>';
+          return '<p class="cm-line" id="rl' + k.id + '"><em>' + esc(k.name || '匿名') + ' 回复 @' + esc(pn) + (k.official ? '<i class="cm-veri">' + SEAL + '官方</i>' : '') + '</em><span>' + esc(k.body) + '</span></p>';
         }).join('') + '</div>'
       : '';
-    return '<div class="cm-row" id="r' + r.id + '">'
+    return '<div class="cm-row' + (r.official ? ' off' : '') + '" id="r' + r.id + '">'
       +   '<span class="cm-av' + (r.lord ? ' mini' : '') + '"' + bg + '>' + esc(String(r.name || '匿').charAt(0)) + '</span>'
       +   '<div class="cm-main">'
-      +     '<p class="cm-nick' + (r.lord ? ' hot' : '') + '">' + esc(r.name || '匿名') + (r.lord ? '<i class="cm-lord">作者</i>' : '') + '</p>'
+      +     '<p class="cm-nick' + (r.lord ? ' hot' : '') + '">' + esc(r.name || '匿名') + (r.lord ? '<i class="cm-lord">作者</i>' : '') + (r.official ? '<i class="cm-veri">' + SEAL + '官方</i>' : '') + '</p>'
       +     '<p class="cm-text">' + (depth ? '<b>回复 @' + esc(r.pname || '') + '：</b>' : '') + esc(r.body) + '</p>'
       +     '<p class="cm-meta"><span>' + fmtTime(r.created_at) + '</span>'
       +       (r.bio ? '<span class="cm-bio">' + esc(r.bio) + '</span>' : '')
@@ -2771,8 +2575,12 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     } else {
       top.sort(function(a, b){ return new Date(a.created_at) - new Date(b.created_at); });
     }
+    var offs = top.filter(function(r){ return r.official; });
+    var rest = top.filter(function(r){ return !r.official; });
     replyEl.innerHTML = all.length
-      ? '<p class="cm-count">全部回复 ' + all.length + '</p>' + top.map(function(r){ return replyHtml(r, false); }).join('')
+      ? '<p class="cm-count">全部回复 ' + all.length + '</p>'
+        + (offs.length ? '<p class="cm-off-head">' + SEAL + '官方回复</p>' + offs.map(function(r){ return replyHtml(r, false); }).join('') : '')
+        + rest.map(function(r){ return replyHtml(r, false); }).join('')
       : '<p class="cm-empty">还没有回复。</p>';
     wallTip.textContent = '';
   }
@@ -2841,7 +2649,7 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     if(!ready()){ renderCats(); return Promise.resolve(); }
     return Promise.all([
       rest('topics', '?select=id,cat,title,body,name,uid,av,bio,created_at,bumped_at&order=bumped_at.desc&limit=500'),
-      rest('replies', '?select=id,topic_id,parent,body,name,uid,av,bio,lord,created_at&order=created_at.asc&limit=2000'),
+      rest('replies', '?select=id,topic_id,parent,body,name,uid,av,bio,lord,official,created_at&order=created_at.asc&limit=2000'),
       rest('likes', '?select=kind,target_id,uid&limit=5000')
     ]).then(function(res){
       topics = res[0] || [];
@@ -2955,125 +2763,69 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     };
   }
 
-  // ---------- 论坛管理后台 ----------
-  var adData = { topics: [], replies: [], likes: 0 };
-  var adCat = 'all', adQ = '';
-
-  function adCatId(v){
-    var c = CATS.filter(function(x){ return x.id === v || x.name === v; })[0];
-    return c ? c.id : (v || 'all');
+  // ---------- 作者身份 / 官方回复 ----------
+  var OF_HASH = '5bf9415d75828fdf7d7b44ed9fe775fc5659ed5e35400de7777b9300e003fb31';
+  function ofHash(str){
+    if(!(window.crypto && crypto.subtle && crypto.subtle.digest)) return Promise.resolve('');
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode('tkof|' + str)).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('0' + b.toString(16)).slice(-2); }).join('');
+    });
   }
-  function adSetText(id, v){ var el = document.getElementById(id); if(el) el.textContent = v; }
-  function adState(txt, on){
-    var el = document.getElementById('adState'); if(!el) return;
-    el.textContent = txt;
-    el.className = 'ad-state' + (on ? ' on' : '');
+  function ofOk(){ try { return localStorage.getItem('tk.auok') === OF_HASH; } catch(e){ return false; } }
+  function ofOn(){ try { return ofOk() && localStorage.getItem('tk.off') !== '0'; } catch(e){ return false; } }
+  function wallSendLabel(){ return ofOn() ? '官方发送' : '发送'; }
+
+  var authShown = /[?&]author=1/.test(location.search);
+  function paintAuthor(){
+    var ok = ofOk(), on = ofOn();
+    var row = document.getElementById('meAuthorRow');
+    if(row) row.hidden = !ok;
+    var box = document.getElementById('meAuthBox');
+    if(box) box.hidden = ok || !authShown;
+    var sw = document.getElementById('meAuthor'), st = document.getElementById('meAuthorState');
+    if(sw){ sw.setAttribute('data-on', on ? '1' : '0'); sw.setAttribute('aria-checked', on ? 'true' : 'false'); }
+    if(st){ st.textContent = on ? '开' : '关'; st.setAttribute('data-on', on ? '1' : '0'); }
+    if(wallSend) wallSend.textContent = wallSendLabel();
   }
 
-  function adLoad(){
-    adState('读数据中', false);
-    return Promise.all([
-      rest('topics', '?select=id,cat,title,body,name,uid,created_at&order=created_at.desc&limit=1000'),
-      rest('replies', '?select=id,topic_id,parent,body,name,uid,created_at&order=created_at.asc&limit=2000'),
-      rest('likes', '?select=id&limit=5000')
-    ]).then(function(r){
-      adData.topics = r[0] || [];
-      adData.replies = r[1] || [];
-      adData.likes = (r[2] || []).length;
-      adPaint();
-      adState('共 ' + adData.topics.length + ' 帖', true);
-    }).catch(function(e){
-      adState('读失败', false);
-      adSetText('adSrc', '读不到数据：' + e.message);
+  function ofEnter(){
+    var inp = document.getElementById('meAuthPass');
+    var hint = document.getElementById('meAuthHint');
+    var v = ((inp && inp.value) || '').trim();
+    if(!v){ if(hint){ hint.textContent = '先输口令。'; hint.hidden = false; } return; }
+    ofHash(v).then(function(h){
+      if(h && h === OF_HASH){
+        try { localStorage.setItem('tk.auok', OF_HASH); localStorage.setItem('tk.off', '1'); } catch(e){}
+        if(inp) inp.value = '';
+        var f = document.getElementById('meAuthField'); if(f) f.hidden = true;
+        if(hint){ hint.textContent = ''; hint.hidden = true; }
+        paintAuthor();
+      } else if(hint){ hint.textContent = '口令不对。'; hint.hidden = false; }
     });
   }
 
-  function adPaint(){
-    var T = adData.topics, R = adData.replies;
-    var t0 = new Date(); t0.setHours(0, 0, 0, 0);
-    adSetText('adT', T.length);
-    adSetText('adR', R.length);
-    adSetText('adL', adData.likes);
-    adSetText('adToday', T.filter(function(t){ return new Date(t.created_at) >= t0; }).length);
-    adSetText('adSrc', '数据来自论坛实时库，每次打开后台都会重新拉一次。');
-
-    var flt = document.getElementById('adFlt');
-    if(flt){
-      var cnt = function(id){ return id === 'all' ? T.length : T.filter(function(t){ return adCatId(t.cat) === id; }).length; };
-      var html = '<button type="button" data-f="all"' + (adCat === 'all' ? ' class="on"' : '') + '>全部 ' + cnt('all') + '</button>';
-      html += CATS.map(function(c){
-        return '<button type="button" data-f="' + c.id + '"' + (adCat === c.id ? ' class="on"' : '') + '>' + esc(c.name) + ' ' + cnt(c.id) + '</button>';
-      }).join('');
-      flt.innerHTML = html;
-      adSetText('adCatTitle', adCat === 'all' ? '全部帖子' : (CATS.filter(function(c){ return c.id === adCat; })[0] || {}).name + ' 的帖子');
-    }
-
-    var box = document.getElementById('adList');
-    if(!box) return;
-    var q = adQ.trim().toLowerCase();
-    var list = T.filter(function(t){
-      if(adCat !== 'all' && adCatId(t.cat) !== adCat) return false;
-      if(!q) return true;
-      return (t.title + ' ' + t.body + ' ' + (t.name || '')).toLowerCase().indexOf(q) >= 0;
-    });
-    if(!list.length){ box.innerHTML = '<p class="me-empty2">没有符合条件的帖子。</p>'; return; }
-    box.innerHTML = list.map(function(t){
-      var rs = R.filter(function(r){ return String(r.topic_id) === String(t.id); });
-      var reps = rs.map(function(r){
-        return '<div class="ad-r-i"><span class="x">' + esc(r.name || '匿名') + '：' + esc(r.body)
-          + '<i>' + fmtTime(r.created_at) + '</i></span>'
-          + '<button class="ad-del" type="button" data-delr="' + r.id + '">删除</button></div>';
-      }).join('');
-      return '<div class="ad-t">'
-        + '<div class="ad-t-h"><b>' + esc(t.title) + '</b><button class="ad-del" type="button" data-delt="' + t.id + '">删帖</button></div>'
-        + '<p>' + esc((CATS.filter(function(c){ return c.id === adCatId(t.cat); })[0] || {}).name || t.cat) + ' · ' + esc(t.name || '匿名')
-        + ' · ' + fmtTime(t.created_at) + ' · ' + rs.length + ' 回复</p>'
-        + '<div class="ad-body">' + esc(t.body) + '</div>'
-        + (reps ? '<div class="ad-r">' + reps + '</div>' : '')
-        + '</div>';
-    }).join('');
-  }
-
-  function adToast(m){ if(window.tkToast) window.tkToast(m); }
-
-  function adBind(){
-    var box = document.getElementById('adList');
-    if(box) box.onclick = function(e){
-      var b = e.target.closest ? e.target.closest('.ad-del') : null;
-      if(!b) return;
-      var tid = b.getAttribute('data-delt'), rid = b.getAttribute('data-delr');
-      if(tid){
-        if(!confirm('删除这条帖子？下面的回复会一起删掉。')) return;
-        b.disabled = true;
-        rest('topics', '?id=eq.' + tid, { method: 'DELETE' }).then(function(){
-          adToast("帖子已删");
-          return (window.TK_LOAD ? window.TK_LOAD() : Promise.resolve());
-        }).then(adLoad).catch(function(err){ b.disabled = false; adToast("删不了：" + err.message); });
-      } else if(rid){
-        if(!confirm('删除这条回复？')) return;
-        b.disabled = true;
-        rest('replies', '?or=(id.eq.' + rid + ',parent.eq.' + rid + ')', { method: 'DELETE' }).then(function(){
-          adToast("回复已删");
-          return (window.TK_LOAD ? window.TK_LOAD() : Promise.resolve());
-        }).then(adLoad).catch(function(err){ b.disabled = false; adToast("删不了：" + err.message); });
+  (function bindAuthor(){
+    var av = document.getElementById('meAv'), taps = 0, last = 0;
+    if(av) av.addEventListener('click', function(){
+      var now = Date.now();
+      taps = (now - last > 1600) ? 1 : taps + 1;
+      last = now;
+      if(taps >= 5){
+        taps = 0; authShown = true;
+        paintAuthor();
+        var i = document.getElementById('meAuthPass');
+        if(i){ i.focus(); }
       }
-    };
-    var flt = document.getElementById('adFlt');
-    if(flt) flt.onclick = function(e){
-      var b = e.target.closest ? e.target.closest('[data-f]') : null;
-      if(!b) return;
-      adCat = b.getAttribute('data-f');
-      adPaint();
-    };
-    var q = document.getElementById('adQ');
-    if(q) q.oninput = function(){ adQ = q.value; adPaint(); };
-    var rl = document.getElementById('adReload');
-    if(rl) rl.onclick = function(){ adLoad(); };
-  }
-
-  window.TK_ADMIN = {
-    refresh: function(){ adBind(); return adLoad(); }
-  };
+    });
+    var inp = document.getElementById('meAuthPass');
+    if(inp) inp.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); ofEnter(); } });
+    var sw = document.getElementById('meAuthor');
+    if(sw) sw.addEventListener('click', function(){
+      try { localStorage.setItem('tk.off', ofOn() ? '0' : '1'); } catch(e){}
+      paintAuthor();
+    });
+    paintAuthor();
+  })();
 
   window.TK_BOARD = {
     me: renderMe,
@@ -3330,8 +3082,8 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     if(!body){ wallTip.textContent = '写点什么再发。'; return; }
     if(!ready()){ wallTip.textContent = '后台没接上。'; return; }
     wallSend.disabled = true;
-    wallSend.textContent = '发送中…';
-    var payload = { topic_id: curTopic.id, body: body, name: (nickInput.value || '').trim() || '匿名', uid: window.tkUid(), av: myAv(), bio: window.tkBio(), lord: false };
+    wallSend.textContent = ofOn() ? '官方发送中…' : '发送中…';
+    var payload = { topic_id: curTopic.id, body: body, name: (nickInput.value || '').trim() || '匿名', uid: window.tkUid(), av: myAv(), bio: window.tkBio(), lord: false, official: ofOn() };
     if(replyTo) payload.parent = Number(replyTo);
     rest('replies', '', {
       method: 'POST',
@@ -3352,7 +3104,7 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
       renderMe();
       wallTip.textContent = '已发送';
     }).catch(function(err){ wallTip.textContent = '发送失败'; console.warn(err); })
-      .then(function(){ wallSend.disabled = false; wallSend.textContent = '发送'; });
+      .then(function(){ wallSend.disabled = false; wallSend.textContent = wallSendLabel(); });
   });
 
   function catIdOf(v){
