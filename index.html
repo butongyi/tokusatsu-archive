@@ -3128,11 +3128,13 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
   window.tkBar = showBar;
 
   function nSaved(){ try { var v = localStorage.getItem('tk.notify'); return v === null ? true : v === '1'; } catch(e){ return true; } }
-  function notifyState(){ return nSaved() ? 'on' : 'off'; }
+  function notifyGranted(){ try { return ('Notification' in window) && Notification.permission === 'granted'; } catch(e){ return false; } }
+  function notifyState(){ return (nSaved() && notifyGranted()) ? 'on' : 'off'; }
   function paintNotify(){
     var b = document.getElementById('meNotify'); if(!b) return;
     var on = notifyState() === 'on', t = document.getElementById('meNotifyText');
     b.setAttribute('data-on', on ? '1' : '0');
+    b.setAttribute('aria-checked', on ? 'true' : 'false');
     if(t) t.textContent = on ? '已开启' : '未开启';
   }
   window.tkPaintNotify = paintNotify;
@@ -3140,11 +3142,17 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
   window.addEventListener('focus', paintNotify);
   var nb = document.getElementById('meNotify');
   if(nb) nb.addEventListener('click', function(){
-    var on = notifyState() === 'on';
-    try { localStorage.setItem('tk.notify', on ? '0' : '1'); } catch(e){}
-    paintNotify();
-    if(!on && 'Notification' in window && Notification.permission === 'default'){
-      try { Notification.requestPermission().then(function(){ paintNotify(); }).catch(function(){}); } catch(e){}
+    var on = nSaved();
+    if(on){
+      try { localStorage.setItem('tk.notify', '0'); } catch(e){}
+      paintNotify();
+      return;
+    }
+    try { localStorage.setItem('tk.notify', '1'); } catch(e){}
+    if('Notification' in window && Notification.permission === 'default'){
+      try { Notification.requestPermission().then(function(){ paintNotify(); }).catch(function(){ paintNotify(); }); } catch(e){ paintNotify(); }
+    } else {
+      paintNotify();
     }
   });
   paintNotify();
