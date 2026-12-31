@@ -1023,6 +1023,12 @@ button.rt.plain:hover{text-decoration:none;color:inherit}
 }
 .me-field input:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(124,77,255,.1)}
 .me-row{display:flex;align-items:center;gap:12px;margin:22px 0 0}
+.me-notify{display:flex;align-items:center;justify-content:space-between;margin:16px 0 0;font-size:12px;color:var(--dim2)}
+.me-sw{
+  min-width:52px;height:26px;padding:0 12px;border-radius:99px;border:1px solid var(--line);
+  background:none;color:var(--dim);font-family:inherit;font-size:11.5px;cursor:pointer;transition:.18s;
+}
+.me-sw[data-on="1"]{border-color:var(--violet);color:var(--violet);background:rgba(124,77,255,.08)}
 .me-stat{margin-right:auto;font-size:11.5px;color:var(--dim2)}
 #me .modal-card{padding-top:22px}
 #me .close{
@@ -1574,6 +1580,10 @@ html[data-theme="light"] .card .sheen{background:linear-gradient(105deg,transpar
     <label class="me-field">签名
       <input id="meBioIn" maxlength="30" placeholder="一句话" autocomplete="off">
     </label>
+    <div class="me-notify">
+      <span>消息通知</span>
+      <button class="me-sw" id="meNotify" type="button" data-on="0">关</button>
+    </div>
     <div class="me-row">
       <button class="btn btn-primary" id="meSave" type="button">保存</button>
       <button class="me-reset" id="meReset" type="button">清除本地记录</button>
@@ -1698,9 +1708,9 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     return c ? c.name : '';
   }
   var toastT;
-  function toast(msg){
+  function toast(msg, ms){
     var el = $('toast'); el.textContent = msg; el.classList.add('on');
-    clearTimeout(toastT); toastT = setTimeout(function(){ el.classList.remove('on'); }, 2000);
+    clearTimeout(toastT); toastT = setTimeout(function(){ el.classList.remove('on'); }, ms || 2000);
   }
   function copyText(t){
     if(navigator.clipboard && navigator.clipboard.writeText){
@@ -2267,6 +2277,7 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     $('meCount').textContent = '0';
     $('me').classList.add('open');
     if(window.TK_BOARD) window.TK_BOARD.me();
+    paintNotify();
     if(!noHist && window.TK_NAV) window.TK_NAV.push({ v: 'me' });
   }
   function closeMe(noHist){
@@ -2288,6 +2299,26 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     if(hidden) hidden.value = v;
     paintMe();
     if(window.TK_BOARD) window.TK_BOARD.refresh();
+  });
+  function notifySupported(){ return 'Notification' in window; }
+  function notifySaved(){ try { return localStorage.getItem('tk.notify') === '1'; } catch(e){ return false; } }
+  function notifyOn(){ return notifySaved() && notifySupported() && Notification.permission === 'granted'; }
+  function paintNotify(){
+    var b = $('meNotify'); if(!b) return;
+    var on = notifyOn();
+    b.textContent = on ? '开' : '关';
+    b.setAttribute('data-on', on ? '1' : '0');
+  }
+  window.tkNotifyOn = notifyOn;
+  window.tkToast = toast;
+  $('meNotify').addEventListener('click', function(){
+    if(notifyOn()){ try { localStorage.setItem('tk.notify', '0'); } catch(e){} paintNotify(); return; }
+    if(!notifySupported()){ toast('这个浏览器不支持通知'); return; }
+    if(Notification.permission === 'denied'){ toast('浏览器里已拒绝通知'); return; }
+    Notification.requestPermission().then(function(p){
+      try { localStorage.setItem('tk.notify', p === 'granted' ? '1' : '0'); } catch(e){}
+      paintNotify();
+    });
   });
   $('meReset').addEventListener('click', function(){
     try { localStorage.removeItem('tk.nick'); localStorage.removeItem('tk.av'); localStorage.removeItem('tk.bio'); } catch(e){}
@@ -2699,6 +2730,7 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
       replies = res[1] || [];
       likes = res[2] || [];
       renderCats(); renderMe();
+      pollFirst = false;
       if(curCat){ renderTopics(); if(curTopic) renderTopic(); }
     }).catch(function(e){ renderCats(); console.warn(e); });
   }
@@ -2966,6 +2998,78 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     }).catch(function(err){ wallTip.textContent = '发送失败'; console.warn(err); })
       .then(function(){ wallSend.disabled = false; wallSend.textContent = '发送'; });
   });
+
+  function catIdOf(v){
+    var c = CATS.filter(function(x){ return x.id === v || x.name === v; })[0];
+    return c ? c.id : 'all';
+  }
+
+  function jumpTo(topicId, cat){
+    var cid = catIdOf(cat);
+    pushView({ v: 'topic', cat: cid, id: topicId });
+    showBoard(true, true);
+    openCat(cid, true);
+    openTopic(topicId, true);
+  }
+
+  function jumpToTopic(topicId){
+    var t = topics.filter(function(x){ return String(x.id) === String(topicId); })[0];
+    if(t){ jumpTo(t.id, t.cat); return; }
+    rest('topics', '?select=id,cat&id=eq.' + encodeURIComponent(topicId)).then(function(rows){
+      var r = rows && rows[0];
+      jumpTo(topicId, r ? r.cat : 'all');
+    }).catch(function(){});
+  }
+
+  function notifyNew(row, isTopic){
+    var name = row.name || '匿名';
+    var text = isTopic ? (name + ' 发帖：' + row.title) : (name + '：' + String(row.body || '').slice(0, 40));
+    var topicId = isTopic ? row.id : row.topic_id;
+    if(window.tkNotifyOn && window.tkNotifyOn()){
+      try {
+        var n = new Notification('玩家交流', { body: text, tag: 'tk' + (isTopic ? 't' : 'r') + row.id });
+        n.onclick = function(){ window.focus(); jumpToTopic(topicId); n.close(); };
+      } catch(e){}
+    }
+    if(window.tkToast) window.tkToast(text, 6000);
+  }
+
+  var pollFirst = true;
+  function maxId(arr){
+    var m = 0;
+    arr.forEach(function(x){ if(Number(x.id) > m) m = Number(x.id); });
+    return m;
+  }
+
+  function poll(){
+    if(!ready()) return;
+    if(document.hidden) return;
+    var tMax = maxId(topics), rMax = maxId(replies);
+    Promise.all([
+      rest('topics', '?select=id,cat,title,body,name,uid,av,bio,created_at,bumped_at&id=gt.' + tMax + '&order=id.asc&limit=20'),
+      rest('replies', '?select=id,topic_id,parent,body,name,uid,av,bio,lord,created_at&id=gt.' + rMax + '&order=id.asc&limit=50')
+    ]).then(function(res){
+      var nt = res[0] || [], nr = res[1] || [];
+      nt.forEach(function(t){
+        if(topics.some(function(x){ return Number(x.id) === Number(t.id); })) return;
+        topics.unshift(t);
+        if(!pollFirst && t.uid !== myUid()) notifyNew(t, true);
+      });
+      nr.forEach(function(r){
+        if(replies.some(function(x){ return Number(x.id) === Number(r.id); })) return;
+        replies.push(r);
+        if(!pollFirst && r.uid !== myUid()) notifyNew(r, false);
+      });
+      if(document.body.classList.contains('board-mode')){
+        renderCats();
+        if(curCat) renderTopics();
+        if(curTopic) renderTopic();
+      }
+    }).catch(function(){});
+  }
+
+  setInterval(poll, 20000);
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) poll(); });
 
   renderCats();
   var bootState = history.state;
