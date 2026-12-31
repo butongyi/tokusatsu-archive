@@ -1628,7 +1628,7 @@ html[data-theme="light"] .card .sheen{background:linear-gradient(105deg,transpar
     
         <div class="me-notify" id="meNotifyRow">
       <span>消息通知</span>
-      <button class="nstat" id="meNotify" type="button">
+      <button class="nstat" id="meNotify" type="button" data-on="0">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
           <path d="M13.7 21a2 2 0 0 1-3.4 0"/>
@@ -3128,23 +3128,27 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
   }
   window.tkBar = showBar;
 
-  function unseenN(){ try { return window.tkUnseen ? window.tkUnseen() : 0; } catch(e){ return 0; } }
+  function nSaved(){ try { var v = localStorage.getItem('tk.notify'); return v === null ? true : v === '1'; } catch(e){ return true; } }
+  function notifyState(){ return nSaved() ? 'on' : 'off'; }
   function paintNotify(){
     var b = document.getElementById('meNotify'); if(!b) return;
-    var n = unseenN(), t = document.getElementById('meNotifyText'), s = document.getElementById('meNotifySlash');
-    b.setAttribute('data-on', n > 0 ? '1' : '0');
+    var on = notifyState() === 'on', t = document.getElementById('meNotifyText'), s = document.getElementById('meNotifySlash');
+    b.setAttribute('data-on', on ? '1' : '0');
+    b.removeAttribute('data-lock');
     if(s) s.style.display = 'none';
-    if(t) t.textContent = n > 0 ? ('新回复 ' + n) : '没有新回复';
+    if(t) t.textContent = on ? '已开启' : '未开启';
   }
   window.tkPaintNotify = paintNotify;
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) paintNotify(); });
   window.addEventListener('focus', paintNotify);
   var nb = document.getElementById('meNotify');
   if(nb) nb.addEventListener('click', function(){
-    var list = document.getElementById('meRepList');
-    if(list && list.scrollIntoView) list.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    if(window.tkMarkSeen) window.tkMarkSeen();
-    setTimeout(paintNotify, 200);
+    var on = notifyState() === 'on';
+    try { localStorage.setItem('tk.notify', on ? '0' : '1'); } catch(e){}
+    paintNotify();
+    if(!on && 'Notification' in window && Notification.permission === 'default'){
+      try { Notification.requestPermission().then(function(){ paintNotify(); }).catch(function(){}); } catch(e){}
+    }
   });
   paintNotify();
   var nbarX = document.getElementById('nbarX');
@@ -3189,7 +3193,6 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
   }
 
   window.tkPaintDot = paintDot;
-  window.tkUnseen = unseenCount;
   window.tkMarkSeen = function(){
     try { localStorage.setItem('tk.seenR', String(maxId(replies))); } catch(e){}
     paintDot();
@@ -3227,7 +3230,6 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
         if(curTopic) renderTopic();
       }
       paintDot();
-      if(window.tkPaintNotify) window.tkPaintNotify();
     }).catch(function(){});
   }
 
