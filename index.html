@@ -736,6 +736,8 @@ body.board-mode .board-page{display:block}
 .cm-sub2 .cm-line{display:block;font-size:13px;line-height:1.75;color:#2b3242;word-break:break-word}
 .cm-sub2 .cm-line em{font-style:normal;color:#5B6B8C;font-weight:600;margin-right:6px}
 .cm-sub2 .cm-line span{min-width:0;word-break:break-word}
+.cm-sub2 .cm-line .cm-line-del{float:right;margin-left:10px;font-size:11px}
+.cm-sub2 .cm-line .cm-line-del:hover{color:#E4443E}
 .tp-main .tp-body{margin:2px 0 0;font-size:13.5px;line-height:1.85;color:#2b3242;white-space:pre-wrap;word-break:break-word}
 @media (max-width:640px){
   .bp-head{padding:18px 16px 0}
@@ -2562,7 +2564,9 @@ window.SITE_DATA = {"updated":"2026-12-23","site":"特摄同人 · 设定屋","c
     var nested = kids.length
       ? '<div class="cm-sub2">' + kids.map(function(k){
           var pn = _byId[k.parent] ? (_byId[k.parent].name || '匿名') : '';
-          return '<p class="cm-line" id="rl' + k.id + '"><em>' + esc(k.name || '匿名') + ' 回复 @' + esc(pn) + (k.official ? '<i class="cm-veri">' + SEAL + '官方</i>' : '') + '</em><span>' + esc(k.body) + '</span></p>';
+          return '<p class="cm-line" id="rl' + k.id + '"><em>' + esc(k.name || '匿名') + ' 回复 @' + esc(pn) + (k.official ? '<i class="cm-veri">' + SEAL + '官方</i>' : '') + '</em><span>' + esc(k.body) + '</span>'
+            + (isMine(k) ? '<button class="cm-del cm-line-del" type="button" data-delr="' + k.id + '">删除</button>' : '')
+            + '</p>';
         }).join('') + '</div>'
       : '';
     return '<div class="cm-row' + (r.official ? ' off' : '') + '" id="r' + r.id + '">'
